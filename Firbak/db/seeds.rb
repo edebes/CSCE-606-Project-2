@@ -62,6 +62,7 @@ demo_course.question_sets << basic_math unless demo_course.question_sets.include
 demo_session = Session.find_or_create_by!(code: "1234") do |session|
   session.question_set = basic_math
   session.host = instructor
+  session.course = demo_course
   session.status = "active"
   session.summary = {}
 end
@@ -103,15 +104,31 @@ question_3_choices = [
 
 question_1_choices.each do |choice|
   question = Question.find_by(body: "2 x 3 = ?")
-  question.choices.create!(choice)
+  question.choices.find_or_create_by!(body: choice[:body]) do |record|
+    record.correct = choice[:correct]
+  end
 end
 
 question_2_choices.each do |choice|
   question = Question.find_by(body: "2 + 3 = ?")
-  question.choices.create!(choice)
+  question.choices.find_or_create_by!(body: choice[:body]) do |record|
+    record.correct = choice[:correct]
+  end
 end
 
 question_3_choices.each do |choice|
   question = Question.find_by(body: "6 / 2 = ?")
-  question.choices.create!(choice)
+  question.choices.find_or_create_by!(body: choice[:body]) do |record|
+    record.correct = choice[:correct]
+  end
+end
+
+# Feedback seed data
+Feedback.find_or_create_by!(
+  session: demo_session,
+  to_user: student,
+  from_user: instructor,
+  question: demo_session.question_set.questions.find_by!(number: 1)
+) do |feedback|
+  feedback.content = "Check your operator and try again!"
 end
