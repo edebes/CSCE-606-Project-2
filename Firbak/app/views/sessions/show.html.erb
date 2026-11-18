@@ -18,6 +18,7 @@
           <th>User</th>
           <th>Current Question</th>
           <th>Struggling</th>
+          <th>Feedback</th>
         </tr>
       </thead>
       <tbody>
@@ -32,6 +33,14 @@
             </td>
             <td>
               <%= participant.struggling?(@session) ? "Yes" : "No" %>
+            </td>
+            <td>
+              <%= q ? link_to "Send Feedback",
+                                new_session_feedback_path(
+                                  @session,
+                                  question: q.number,
+                                  to: participant.user_id
+                                ) : "" %>
             </td>
           </tr>
         <% end %>
