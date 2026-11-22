@@ -34,5 +34,5 @@ Rails.application.routes.draw do
   end
   
   get "/sessions/:session_id/feedback", to: "feedbacks#new"
-  post "/sessions/:session_id/feedback", to: "feedbacks#send_feedback", as: :send_feedback_session
+  post "/sessions/:session_id/feedback", to: "feedbacks#send_feedback", as: :session_send_feedback
 end

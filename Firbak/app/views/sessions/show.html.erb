@@ -35,12 +35,12 @@
               <%= participant.struggling?(@session) ? "Yes" : "No" %>
             </td>
             <td>
-              <%= q ? link_to "Send Feedback",
-                                new_session_feedback_path(
+              <%= q ? link_to("Send Feedback",
+                                session_send_feedback_path(
                                   @session,
                                   question: q.number,
-                                  to: participant.user_id
-                                ) : "" %>
+                                  to: participant.id
+                                )) : "" %>
             </td>
           </tr>
         <% end %>

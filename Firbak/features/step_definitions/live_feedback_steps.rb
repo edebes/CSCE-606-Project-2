@@ -45,7 +45,7 @@ When("I try to send live feedback {string} to student {string}") do |message, st
   else
     session = Session.find_by!(code: "1234")
     student = User.find_by!(name: student_name)
-    visit send_feedback_session_path(session, student_id: student.id, content: message)
+    visit session_send_feedback_path(session, student_id: student.id, content: message)
   end
 end
 
