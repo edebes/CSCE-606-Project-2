@@ -1,0 +1,19 @@
+<table class="roster">
+  <caption>Members (<%= course.course_memberships.size %>)</caption>
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Email</th>
+      <th>Role</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% course.roster.each do |membership| %>
+      <tr>
+        <td><%= membership.user.name %></td>
+        <td><%= membership.user.email %></td>
+        <td><%= role_label(membership.role) %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
