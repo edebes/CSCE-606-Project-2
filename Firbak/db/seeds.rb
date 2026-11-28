@@ -48,6 +48,17 @@ end
 
 basic_math = QuestionSet.find_by!(title: "Basic Math")
 
+demo_course = Course.find_or_initialize_by(code: "ABC123")
+if demo_course.new_record?
+  demo_course.name = "CSCE 606"
+  demo_course.owner = instructor
+  demo_course.course_memberships.build(user: instructor, role: "instructor")
+  demo_course.save!
+end
+demo_course.add_member(ta, :ta) unless demo_course.member?(ta)
+demo_course.add_member(student, :student) unless demo_course.member?(student)
+demo_course.question_sets << basic_math unless demo_course.question_sets.include?(basic_math)
+
 demo_session = Session.find_or_create_by!(code: "1234") do |session|
   session.question_set = basic_math
   session.host = instructor
