@@ -133,7 +133,7 @@ Summary:
   - logged in as student
   - join codes are made randomly, checking against currently in use codes
 
-# Sprint 3: Nov 16-Nov 29
+# Sprint 3: Nov 16-Dec 2
 ## Goal: Finish MVP features & style project
 ## Sprint Meetings
 ### Sprint Planning 11/16
@@ -185,3 +185,13 @@ Summary:
 - Alex still working on current tasks, hope to get PR by tuesday evening
 - discussed how are we still implementing course view
   - Add user story: As a professor, so that I can see the progress of my class over time, I want to have a page that includes the summaries of past sessions for each question set. (3 points)
+
+### Scrum Meeting 11/30
+Attendees: Alex Gonce, Gokulan Valavan, Jaelen Dixon, Yashas Suresh, Eric Debes
+
+Summary: 
+- add task: going through and ensuring all test cases passes and add code coverage (2 points for now, adjust tomorrow if needed)
+- alex plan presentation and we’ll assign parts tomorrow
+- overall points mostly balanced
+- go over current PRs and merge them!!
+- goal: finish presentation and code by friday, record on saturday evening
