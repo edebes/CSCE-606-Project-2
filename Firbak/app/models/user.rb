@@ -14,6 +14,8 @@ class User < ActiveRecord::Base
                           association_foreign_key: "session_id"
   has_many :course_memberships, dependent: :destroy
   has_many :courses, through: :course_memberships
+  has_many :owned_courses, class_name: "Course", foreign_key: :owner_id,
+                          inverse_of: :owner, dependent: :destroy
 
 
   # "John@TAMU.edu " and "john@tamu.edu" are the same account, for sign-up and login.
@@ -37,6 +39,14 @@ class User < ActiveRecord::Base
 
   def can_manage_sets?()
     self.role == "instructor"
+  end
+
+  def can_create_courses?
+    self.role == "instructor"
+  end
+
+  def taught_courses
+    courses.where(course_memberships: { role: "instructor" })
   end
 
   def can_give_live_feedback?()

@@ -1,7 +1,7 @@
 Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
-  root "question_sets#index"
+  root "sessions#new_join"
 
   get  "/login",  to: "logins#new"
   post "/login",  to: "logins#create"
@@ -25,5 +25,11 @@ Rails.application.routes.draw do
       get :summary
     end
     resources :responses, only: [:create]
+  end
+
+  resources :courses, only: [ :index, :new, :create ] do
+    collection do
+      post :join
+    end
   end
 end

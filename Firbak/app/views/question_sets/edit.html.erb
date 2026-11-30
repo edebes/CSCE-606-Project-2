@@ -5,7 +5,7 @@
     <div class="panel-head">
       <div>
         <h1>Edit question set</h1>
-        <p class="lede">Update the title. Questions in this set are listed below.</p>
+        <p class="lede">Update the title and which courses use this set.</p>
       </div>
       <%= link_to "← Back", question_sets_path, class: "btn-ghost" %>
     </div>
@@ -26,7 +26,22 @@
         <%= form.label :title, "Title" %>
         <%= form.text_field :title, required: true %>
       </div>
-      <%= form.submit "Save changes", class: "btn-block" %>
+
+      <% if @taught_courses.any? %>
+        <fieldset class="course-fieldset">
+          <legend>Courses using this set</legend>
+          <div class="checkbox-list">
+            <%= form.collection_check_boxes :course_ids, @taught_courses, :id, :name do |box| %>
+              <label class="checkbox-row">
+                <%= box.check_box %>
+                <span><%= box.text %></span>
+              </label>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+
+      <%= form.submit "Save question set", class: "btn-block" %>
     <% end %>
 
     <h2 class="section-title">Questions</h2>

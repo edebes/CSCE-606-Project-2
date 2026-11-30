@@ -22,7 +22,8 @@
           </div>
         </div>
 
-        <% if @session.participants.any? %>
+        <% student_participants = @session.participants.where(role: "student") %>
+        <% if student_participants.any? %>
           <div class="table-wrap">
             <table id="participants">
               <thead>
@@ -33,7 +34,7 @@
                 </tr>
               </thead>
               <tbody>
-                <% @session.participants.each do |participant| %>
+                <% student_participants.each do |participant| %>
                   <tr>
                     <td><strong><%= participant.name %></strong></td>
                     <td>
@@ -60,14 +61,19 @@
 
         <div class="actions">
           <%= button_to "Refresh", session_path(@session), method: :get, class: "btn-secondary" %>
-          <%= button_to "End session", end_session_path(@session), method: :post, class: "btn-danger" %>
-          <%= button_to "Leave session", leave_session_path(@session), method: :post, class: "btn-ghost" %>
+          <% if @session.host_id == current_user.id %>
+            <%= button_to "End session", end_session_path(@session), method: :post, class: "btn-danger" %>
+          <% else %>
+            <%= button_to "Leave session", leave_session_path(@session), method: :post, class: "btn-ghost" %>
+          <% end %>
         </div>
       <% else %>
         <p>Session has ended.</p>
-        <div class="actions">
-          <%= link_to "View session summary", summary_session_path(@session), class: "btn" %>
-        </div>
+        <% if @session.host_id == current_user.id %>
+          <div class="actions">
+            <%= link_to "View session summary", summary_session_path(@session), class: "btn" %>
+          </div>
+        <% end %>
       <% end %>
     <% else %>
       <% if @latest_response %>
@@ -116,9 +122,5 @@
         </div>
       <% end %>
     <% end %>
-
-    <div class="footer-link">
-      <%= link_to "← Back to question sets", question_sets_path %>
-    </div>
   </div>
 </main>

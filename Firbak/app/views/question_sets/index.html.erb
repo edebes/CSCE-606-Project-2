@@ -18,21 +18,30 @@
               <th>Title</th>
               <th>Questions</th>
               <th></th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
             <% @question_sets.each do |question_set| %>
+              <% set_courses = question_set.courses.select { |c| @taught_course_ids.include?(c.id) } %>
               <tr>
                 <td><strong><%= question_set.title %></strong></td>
                 <td><%= pluralize(question_set.questions.count, "question") %></td>
                 <td>
-                  <div class="actions actions-tight">
-                    <%= button_to "Start session",
-                                  launch_session_question_set_path(question_set),
-                                  method: :post,
-                                  class: "btn-secondary" %>
-                    <%= link_to "Edit", edit_question_set_path(question_set), class: "btn-ghost" %>
-                  </div>
+                  <%= form_with url: launch_session_question_set_path(question_set), method: :post, local: true, class: "inline-form actions-tight" do %>
+                    <% if set_courses.any? %>
+                      <div>
+                        <%= label_tag :course_id, "Course", class: "visually-hidden" %>
+                        <%= select_tag :course_id,
+                                       options_from_collection_for_select(set_courses, :id, :name),
+                                       include_blank: "No course" %>
+                      </div>
+                    <% end %>
+                    <%= submit_tag "Start session", class: "btn-secondary" %>
+                  <% end %>
+                </td>
+                <td>
+                  <%= link_to "Edit", edit_question_set_path(question_set), class: "btn-ghost" %>
                 </td>
               </tr>
             <% end %>

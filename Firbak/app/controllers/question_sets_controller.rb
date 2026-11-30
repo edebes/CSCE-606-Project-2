@@ -5,19 +5,22 @@ class QuestionSetsController < ApplicationController
 
   def index
     @question_sets = if current_user.can_manage_sets?
-                       QuestionSet.where(owner: current_user).order(:title)
+                       QuestionSet.where(owner: current_user).includes(:courses).order(:title)
                      else
                        QuestionSet.none
                      end
+    @taught_course_ids = current_user.taught_courses.pluck(:id)
   end
+  
   def edit
-
+    @taught_courses = current_user.taught_courses.order(:name)
   end
 
   def update
     if @question_set.update(question_set_params)
       redirect_to question_sets_path, notice: "Question set updated"
     else
+      @taught_courses = current_user.taught_courses.order(:name)
       render :edit, status: :unprocessable_entity
     end
   end
@@ -33,7 +36,16 @@ class QuestionSetsController < ApplicationController
       redirect_to question_sets_path and return
     end
 
-    live_session = Session.start(question_set_id: @question_set.id, host: current_user)
+    course = nil
+    if params[:course_id].present?
+      course = current_user.taught_courses.find_by(id: params[:course_id])
+      unless course && @question_set.courses.include?(course)
+        flash[:alert] = "That question set isn't part of that course"
+        redirect_to question_sets_path and return
+      end
+    end
+
+    live_session = Session.start(question_set_id: @question_set.id, host: current_user, course: course)
     redirect_to session_path(live_session), notice: "Session started"
   end
 
@@ -51,7 +63,13 @@ class QuestionSetsController < ApplicationController
   end
 
   def question_set_params
-    params.require(:question_set).permit(:title)
+    permitted = params.require(:question_set).permit(:title, course_ids: [])
+    return permitted unless permitted.key?(:course_ids)
+
+    taught_ids = current_user.taught_courses.pluck(:id)
+    chosen = permitted[:course_ids].compact_blank.map(&:to_i) & taught_ids
+    others = @question_set.course_ids - taught_ids
+    permitted.merge(course_ids: chosen + others)
   end
 end
 
