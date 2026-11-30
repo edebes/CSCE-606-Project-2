@@ -32,21 +32,23 @@ Given("I am in the live session {string}") do |code|
 end
 
 When("I send live feedback {string} to student {string}") do |message, student_name|
-  select student_name, from: "Student"
-  fill_in "Live feedback", with: message
+  within('tr', text: student_name) do
+    click_link("Send Feedback")
+  end
+
+  fill_in "Feedback for Question", with: message
+
   click_button "Send feedback"
 end
 
 When("I try to send live feedback {string} to student {string}") do |message, student_name|
-  if page.has_select?("Student", wait: 0)
-    select student_name, from: "Student"
-    fill_in "Live feedback", with: message
-    click_button "Send feedback"
-  else
-    session = Session.find_by!(code: "1234")
-    student = User.find_by!(name: student_name)
-    visit session_send_feedback_path(session, student_id: student.id, content: message)
+  within('tr', text: student_name) do
+    click_link("Send Feedback")
   end
+
+  fill_in "Feedback for Question", with: message
+
+  click_button "Send Feedback"
 end
 
 Then("I should see live feedback {string}") do |message|
@@ -63,4 +65,15 @@ Then("I should not see live feedback {string}") do |message|
   else
     expect(page).not_to have_content(message)
   end
+end
+
+When("I try to open the feedback form for question {int} for student {string} in session {string}") do |question_number, student_name, code|
+  live_session = Session.find_by!(code: code)
+  student = User.find_by!(name: student_name)
+
+  visit session_send_feedback_path(
+    live_session,
+    question: question_number,
+    to: student.id
+  )
 end
