@@ -1,0 +1,39 @@
+<h1>Question sets</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Questions</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @question_sets.each do |question_set| %>
+      <tr>
+        <td><%= question_set.title %></td>
+        <td><%= question_set.questions.count %></td>
+        <td>
+          <% set_courses = question_set.courses.select { |c| @taught_course_ids.include?(c.id) } %>
+          <%= form_with url: launch_session_question_set_path(question_set), method: :post, local: true do %>
+            <% if set_courses.any? %>
+              <%= select_tag :course_id,
+                             options_from_collection_for_select(set_courses, :id, :name),
+                             include_blank: "No course" %>
+            <% end %>
+            <%= submit_tag "Start session" %>
+          <% end %>
+        </td>
+        <td>
+          <%= button_to "Edit Questions",
+                        edit_question_set_path(question_set),
+                        method: :get %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<% if @question_sets.empty? %>
+  <p>No question sets available.</p>
+<% end %>

@@ -1,0 +1,37 @@
+<h1>Edit Question</h1>
+
+<% if @question.errors.any? %>
+  <div style="color: red;">
+    <h2><%= pluralize(@question.errors.count, "error") %> prevented saving:</h2>
+    <ul>
+      <% @question.errors.full_messages.each do |msg| %>
+        <li><%= msg %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
+
+<%= form_with model: @question do |form| %>
+  <div>
+    <%= form.label :body %>
+    <%= form.text_field :body %>
+  </div>
+
+  <hr>
+  <table>
+    <thead>
+      <tr>
+        <th>Answers</th>
+      </tr>
+    </thead>
+    <tbody>
+      <%= form.fields_for :choices do |choice_form| %>
+        <tr>
+          <td><%= choice_form.object.body %></td>
+          <td><%= choice_form.text_field :body %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+  <%= form.submit "Save question" %>
+<% end %>
