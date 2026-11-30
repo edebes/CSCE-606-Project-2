@@ -15,6 +15,8 @@ Rails.application.routes.draw do
     end
   end
 
+  resources :questions, only: [:index, :edit, :update]
+
   get  "/sessions/join", to: "sessions#new_join", as: :join_session
   post "/sessions/join", to: "sessions#join"
 
