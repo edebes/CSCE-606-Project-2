@@ -3,6 +3,7 @@ class FeedbacksController < ApplicationController
   before_action :set_session, only: %i[new send_feedback]
   before_action :set_recipient, only: %i[new send_feedback]
   before_action :authorize_feedback_sender!, only: %i[new send_feedback]
+  before_action :authorize_feedback_recipient!, only: %i[new send_feedback]
 
   # GET /sessions/:session_id/feedback
   def new
@@ -13,12 +14,16 @@ class FeedbacksController < ApplicationController
                 .find_by(
                   number: get_feedback_params[:question]
                 )
+
+    return if @question
+
+    redirect_to session_path(@session), alert: "Question not found."
   end
 
   # POST /sessions/:session_id/feedback
   def send_feedback
     #session = Session.find(feedback_params[:session_id])
-    #recipient = User.find(feedback_params[:to])
+
     question = @session.question_set.questions.find_by!(
       number: post_feedback_params[:question]
     )
@@ -44,8 +49,16 @@ class FeedbacksController < ApplicationController
     @session = Session.find(params[:session_id])
   end
 
+  private
+
   def set_recipient
     @recipient = User.find(params[:to])
+  end
+
+  def authorize_feedback_recipient!
+    return if @session.participants.exists?(id: @recipient.id)
+
+    redirect_to session_path(@session), alert: "#{@recipient.name} is not an active participant in this session."
   end
 
   def authorize_feedback_sender!

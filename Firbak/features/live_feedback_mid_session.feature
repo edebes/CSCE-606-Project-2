@@ -46,7 +46,6 @@ Scenario: instructor sends live feedback to one student
   Given I log in as "anne@gmail.com"
   Given   I am viewing the live session "1234"
   When  I send live feedback "Watch the operator — multiply, do not add" to student "Alice"
-  # And   I log out
   And   I log in as "alice@gmail.com"
   And   I am in the live session "1234"
   Then  I should see live feedback "Watch the operator — multiply, do not add"
@@ -55,7 +54,6 @@ Scenario: live feedback is not shown to other students
   Given I log in as "anne@gmail.com"
   Given I am viewing the live session "1234"
   When  I send live feedback "Watch the operator — multiply, do not add" to student "Alice"
-  #And   I log out
   And   I log in as "bob@gmail.com"
   And   I am in the live session "1234"
   Then  I should not see live feedback "Watch the operator — multiply, do not add"
@@ -64,7 +62,6 @@ Scenario: TA can send live feedback to a student
   Given I log in as "theo@gmail.com"
   Given   I am viewing the live session "1234"
   When  I send live feedback "Try counting three groups of two" to student "Bob"
-  # And   I log out
   And   I log in as "bob@gmail.com"
   And   I am in the live session "1234"
   Then  I should see live feedback "Try counting three groups of two"

@@ -5,17 +5,20 @@ RSpec.describe FeedbacksController, type: :controller do
 
   let(:instructor) { create_user(role: "instructor", name: "Anne") }
   let(:student) { create_user(role: "student", name: "John") }
+  let(:outsider) { create_user(role: "student", name: "Jane") }
   let(:question_set) { QuestionSet.create!(title: "Math", owner: instructor) }
   let(:question) do
     Question.create!(number: 1, body: "What is 2 + 2?", question_set: question_set)
   end
   let(:live_session) do
-    Session.create!(
+    session = Session.create!(
       question_set: question_set,
       host: instructor,
       code: Session.generate_unique_code,
       status: "active"
     )
+    session.participants << student
+    session
   end
 
   before do
@@ -43,6 +46,28 @@ RSpec.describe FeedbacksController, type: :controller do
       }
 
       expect(assigns(:question)).to eq(question)
+    end
+
+    it "redirects when the question number does not exist" do
+      get :new, params: {
+        session_id: live_session.id,
+        question: 999,
+        to: student.id
+      }
+
+      expect(response).to redirect_to(session_path(live_session))
+      expect(flash[:alert]).to eq("Question not found.")
+    end
+
+    it "rejects a recipient who is not in the session" do
+      get :new, params: {
+        session_id: live_session.id,
+        question: question.number,
+        to: outsider.id
+      }
+
+      expect(response).to redirect_to(session_path(live_session))
+      expect(flash[:alert]).to eq("#{outsider.name} is not an active participant in this session.")
     end
   end
 
@@ -81,6 +106,17 @@ RSpec.describe FeedbacksController, type: :controller do
 
       expect(response).to redirect_to(session_path(live_session))
       expect(flash[:alert]).to eq("You are not authorized to send feedback")
+    end
+
+    it "does not create feedback for a recipient who is not in the session" do
+      params = feedback_params.merge(to: outsider.id)
+
+      expect do
+        post :send_feedback, params: params
+      end.not_to change(Feedback, :count)
+
+      expect(response).to redirect_to(session_path(live_session))
+      expect(flash[:alert]).to eq("#{outsider.name} is not an active participant in this session.")
     end
 
     it "does not create feedback after the session has ended" do

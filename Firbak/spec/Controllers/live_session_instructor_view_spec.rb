@@ -35,9 +35,9 @@ RSpec.describe SessionsController, type: :controller do
   private
 
   def create_user(role:, name:)
-    user_id = User.maximum(:user_id).to_i + 1
+    user_id = User.maximum(:id).to_i + 1
     User.create!(
-      user_id: user_id,
+      id: user_id,
       name: name,
       email: "live-session-#{user_id}@example.com",
       role: role
