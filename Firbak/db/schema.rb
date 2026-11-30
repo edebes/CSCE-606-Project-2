@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_18_121232) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_200417) do
   create_table "choices", force: :cascade do |t|
     t.text "body"
     t.boolean "correct"
@@ -36,6 +36,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_121232) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "owner_id", null: false
+    t.string "code", null: false
+    t.index ["code"], name: "index_courses_on_code", unique: true
+    t.index ["owner_id"], name: "index_courses_on_owner_id"
   end
 
   create_table "courses_question_sets", id: false, force: :cascade do |t|
@@ -50,7 +54,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_121232) do
     t.integer "owner_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["owner_id"], name: "index_question_sets_on_owner_id"
   end
 
   create_table "questions", force: :cascade do |t|
@@ -90,7 +93,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_121232) do
     t.json "summary", default: {}
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "course_id"
     t.index ["code"], name: "index_sessions_on_code", unique: true
+    t.index ["course_id"], name: "index_sessions_on_course_id"
     t.index ["host_id"], name: "index_sessions_on_host_id"
     t.index ["question_set_id"], name: "index_sessions_on_question_set_id"
     t.index ["status"], name: "index_sessions_on_status"
@@ -109,9 +114,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_121232) do
   add_foreign_key "choices", "questions"
   add_foreign_key "course_memberships", "courses"
   add_foreign_key "course_memberships", "users"
+  add_foreign_key "courses", "users", column: "owner_id"
   add_foreign_key "courses_question_sets", "courses"
   add_foreign_key "courses_question_sets", "question_sets"
-  add_foreign_key "question_sets", "users", column: "owner_id"
   add_foreign_key "questions", "question_sets"
   add_foreign_key "responses", "choices"
   add_foreign_key "responses", "questions"
@@ -119,6 +124,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_18_121232) do
   add_foreign_key "responses", "users"
   add_foreign_key "session_participants", "sessions"
   add_foreign_key "session_participants", "users"
+  add_foreign_key "sessions", "courses"
   add_foreign_key "sessions", "question_sets"
   add_foreign_key "sessions", "users", column: "host_id"
 end

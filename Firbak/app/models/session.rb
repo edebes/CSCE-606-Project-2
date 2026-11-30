@@ -3,6 +3,7 @@ class Session < ApplicationRecord
 
   belongs_to :host, class_name: "User", foreign_key: :host_id
   belongs_to :question_set
+  belongs_to :course, optional: true
   has_and_belongs_to_many :participants,
                           class_name: "User",
                           join_table: "session_participants",
@@ -13,11 +14,13 @@ class Session < ApplicationRecord
   validates :host_id, presence: true
   validates :code, presence: true, uniqueness: true
   validates :status, presence: true, inclusion: { in: STATUSES }
+  validate :question_set_must_be_in_course, if: :course
 
-  def self.start(question_set_id:, host:)
+  def self.start(question_set_id:, host:, course: nil)
     create!(
       question_set_id: question_set_id,
       host: host,
+      course: course,
       code: generate_unique_code,
       status: "active",
       summary: {}
@@ -160,6 +163,12 @@ class Session < ApplicationRecord
       "questions" => questions,
       "most_missed" => most_missed.map { |question| question.slice("question_id", "number", "body", "answered", "missed") }
     }
+  end
+
+  def question_set_must_be_in_course
+    return if question_set.nil? || course.question_sets.include?(question_set)
+
+    errors.add(:question_set, "is not part of this course")
   end
 end
 

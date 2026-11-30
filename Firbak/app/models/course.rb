@@ -1,8 +1,14 @@
 #Renamed to Course since Class might conflict as an object
 
 class Course < ApplicationRecord
+    CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".chars.freeze
+    CODE_LENGTH = 6
+
+    belongs_to :owner, class_name: "User"
+
     has_many :course_memberships, dependent: :destroy
     has_many :members, through: :course_memberships, source: :user
+    has_many :sessions, dependent: :nullify
     has_and_belongs_to_many :question_sets
 
     has_many :instructors, -> {where(course_memberships: {role: "instructor"})},
@@ -12,8 +18,36 @@ class Course < ApplicationRecord
     has_many :students, -> { where(course_memberships: { role: "student"})},
                 through: :course_memberships, source: :user
     
-    validates :name, presence: true
+    normalizes :code, with: ->(code) { code.to_s.strip.upcase }
 
+    before_validation :assign_code, on: :create
+    
+    validates :name, presence: true
+    validates :code, presence: true, uniqueness: true
+    validate :owner_must_be_instructor
+
+
+    def self.create_for(owner, attributes = {})
+        course = new(attributes)
+        course.owner = owner
+        course.course_memberships.build(user: owner, role: "instructor")
+        course.save
+        course
+    end
+
+    def self.generate_unique_code
+        loop do
+            code = Array.new(CODE_LENGTH) { CODE_CHARS[SecureRandom.random_number(CODE_CHARS.size)] }.join
+            break code unless exists?(code: code)
+        end
+    end
+
+    def join(user, submitted_code)
+        return :invalid_code if submitted_code.blank? || submitted_code.to_s.strip.upcase != code
+        return :already_member if member?(user)
+
+        add_member(user, user.role) ? :ok : :error
+    end
 
     def add_member(user, role)
         membership = course_memberships.find_or_initialize_by(user: user)
@@ -37,4 +71,35 @@ class Course < ApplicationRecord
         course_memberships.find_by(user: user)&.role
     end
 
+    def instructor?(user)
+        role_of(user) == "instructor"
+    end
+
+    def roster
+        course_memberships.to_a.sort_by do |membership|
+            [ CourseMembership::ROLES.index(membership.role), membership.user.name.downcase ]
+        end
+    end
+
+    private
+
+    def membership_for(user)
+        return nil if user.nil?
+
+        if course_memberships.loaded?
+            course_memberships.to_a.find { |membership| membership.user_id == user.id }
+        else
+            course_memberships.find_by(user: user)
+        end
+    end
+
+    def assign_code
+        self.code = self.class.generate_unique_code if code.blank?
+    end
+
+    def owner_must_be_instructor
+        return if owner.nil? || owner.can_create_courses?
+
+        errors.add(:owner, "must be an instructor")
+    end
 end

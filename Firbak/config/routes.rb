@@ -26,4 +26,10 @@ Rails.application.routes.draw do
     end
     resources :responses, only: [:create]
   end
+
+  resources :courses, only: [ :index, :new, :create ] do
+    collection do
+      post :join
+    end
+  end
 end

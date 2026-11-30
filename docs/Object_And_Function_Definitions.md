@@ -13,10 +13,12 @@
 - can_manage_sets?(): Determines if a user has permission to create/edit question sets.
 - can_give_live_feedback?(): Determines if the user (instructor/TA) can send live feedback.
 - track_progress(class_id, question_set_id): Returns or updates the student’s progression stats for given classes/sets (stretch).
+- can_create_courses?: Checks if the current user can create a course.
+- taught_courses: Returns a list of courses the user is a part of.
 
 ---
 
-**Class**  
+**Course**  
 *Attributes:*
 - id
 - name
@@ -25,11 +27,16 @@
 - students (association to User)
 
 *Functions:*
-- add_member(user, role): Adds a user to the class with a specific role.
-- remove_member(user): Removes a user from the class.
+- add_member(user, role): Adds a user to the course with a specific role.
+- remove_member(user): Removes a user from the course.
 - assign_ta_permission(user, permission_level): Sets TA permission level for a user (stretch).
 - class_statistics(): Returns aggregate data such as question performance or participation.
-- enrolled_students(): Returns all students enrolled in the class.
+- enrolled_students(): Returns all students enrolled in the course.
+- create_for(owner, attrs): Creates a course.
+- join(user, code): Adds a user to the course and the roster.
+- roster: Shows the user all members in the course (must be an instructor).
+- instructor?(user): Checks if current user is an instructor.
+
 
 ---
 

@@ -1,0 +1,22 @@
+<h1>Courses</h1>
+
+<section class="join-course">
+  <h2>Join a course</h2>
+  <%= form_with url: join_courses_path, method: :post, local: true do %>
+    <%= label_tag :course_code, "Course code" %>
+    <%= text_field_tag :course_code, nil, autocomplete: "off" %>
+    <%= submit_tag "Join course" %>
+  <% end %>
+</section>
+
+<% if current_user.can_create_courses? %>
+  <p><%= link_to "New course", new_course_path %></p>
+<% end %>
+
+<h2>My courses</h2>
+
+<% if @courses.empty? %>
+  <p>You are not in any courses yet.</p>
+<% else %>
+  <%= render partial: "courses/course", collection: @courses, as: :course %>
+<% end %>

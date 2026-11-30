@@ -14,9 +14,15 @@
         <td><%= question_set.title %></td>
         <td><%= question_set.questions.count %></td>
         <td>
-          <%= button_to "Start session",
-                        launch_session_question_set_path(question_set),
-                        method: :post %>
+          <% set_courses = question_set.courses.select { |c| @taught_course_ids.include?(c.id) } %>
+          <%= form_with url: launch_session_question_set_path(question_set), method: :post, local: true do %>
+            <% if set_courses.any? %>
+              <%= select_tag :course_id,
+                             options_from_collection_for_select(set_courses, :id, :name),
+                             include_blank: "No course" %>
+            <% end %>
+            <%= submit_tag "Start session" %>
+          <% end %>
         </td>
         <td>
           <%= button_to "Edit Questions",

@@ -15,6 +15,16 @@
   <div>
     <%= form.label :title %>
     <%= form.text_field :title %>
+    <% if @taught_courses.any? %>
+      <fieldset>
+        <legend>Courses using this set</legend>
+        <%= form.collection_check_boxes :course_ids, @taught_courses, :id, :name do |box| %>
+          <div><%= box.check_box %> <%= box.label %></div>
+        <% end %>
+      </fieldset>
+    <% end %>
+
+    <%= form.submit "Save question set" %>
   </div>
 
   <hr>
