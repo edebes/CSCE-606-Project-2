@@ -89,6 +89,15 @@
       <% end %>
       <%= form.submit "Submit" %>
     <% end %>
+    <% if @latest_feedback %>
+      <div class="live-feedback">
+        <h3>Live feedback</h3>
+        <p><%= @latest_feedback.content %></p>
+      </div>
+    <% end %>
+    <p>
+      <%= button_to "Refresh", session_path(@session), method: :get, class: "btn btn-primary" %>
+    </p>
   <% end %>
   <% unless @session.ended? %>
     <p>
