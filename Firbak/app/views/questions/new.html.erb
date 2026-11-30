@@ -1,0 +1,35 @@
+<h1>New Question</h1>
+
+<%= form_with model: [@question_set, @question] do |form| %>
+  <% if @question.errors.any? %>
+    <div>
+      <% @question.errors.full_messages.each do |message| %>
+        <p><%= message %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :body %>
+    <%= form.text_field :body %>
+  </div>
+
+  <hr>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Answer</th>
+      </tr>
+    </thead>
+    <tbody>
+      <%= form.fields_for :choices do |choice_form| %>
+        <tr>
+          <td><%= choice_form.text_field :body %></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <%= form.submit "Create question" %>
+<% end %>
