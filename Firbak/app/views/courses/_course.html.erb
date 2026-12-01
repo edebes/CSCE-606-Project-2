@@ -1,11 +1,11 @@
 <% role = course.role_of(current_user) %>
 
-<article id="<%= dom_id(course) %>" class="course">
+<article id="<%= dom_id(course) %>" class="course-card">
   <h3><%= course.name %></h3>
-  <p>Your role: <%= role_label(role) %></p>
+  <p class="muted">Your role: <%= role_label(role) %></p>
 
   <% if course.instructor?(current_user) %>
-    <p>Join code: <strong class="course-code"><%= course.code %></strong></p>
+    <p class="muted">Join code: <strong class="course-code"><%= course.code %></strong></p>
     <%= render "courses/roster", course: course %>
   <% else %>
     <%= render "courses/progress", course: course %>

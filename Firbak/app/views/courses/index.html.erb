@@ -1,22 +1,36 @@
-<h1>Courses</h1>
+<% content_for :title, "Courses · Firbak" %>
 
-<section class="join-course">
-  <h2>Join a course</h2>
-  <%= form_with url: join_courses_path, method: :post, local: true do %>
-    <%= label_tag :course_code, "Course code" %>
-    <%= text_field_tag :course_code, nil, autocomplete: "off" %>
-    <%= submit_tag "Join course" %>
-  <% end %>
-</section>
+<main class="page">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h1>Courses</h1>
+        <p class="lede">Join a class with a code, or open one you belong to.</p>
+      </div>
+      <% if current_user.can_create_courses? %>
+        <%= link_to "New course", new_course_path, class: "btn" %>
+      <% end %>
+    </div>
 
-<% if current_user.can_create_courses? %>
-  <p><%= link_to "New course", new_course_path %></p>
-<% end %>
+    <section class="join-inline" aria-label="Join a course">
+      <h2 class="join-inline-title">Join a course</h2>
+      <p class="muted">Enter the course code from your instructor.</p>
+      <%= form_with url: join_courses_path, method: :post, local: true, class: "join-inline-form" do %>
+        <%= label_tag :course_code, "Course code", class: "visually-hidden" %>
+        <%= text_field_tag :course_code, nil, autocomplete: "off", required: true, placeholder: "Course code" %>
+        <%= submit_tag "Join course", class: "btn-secondary" %>
+      <% end %>
+    </section>
 
-<h2>My courses</h2>
-
-<% if @courses.empty? %>
-  <p>You are not in any courses yet.</p>
-<% else %>
-  <%= render partial: "courses/course", collection: @courses, as: :course %>
-<% end %>
+    <h2 class="section-title">My courses</h2>
+    <% if @courses.empty? %>
+      <div class="empty-state">
+        <p>You are not in any courses yet.</p>
+      </div>
+    <% else %>
+      <div class="set-list">
+        <%= render partial: "courses/course", collection: @courses, as: :course %>
+      </div>
+    <% end %>
+  </div>
+</main>
