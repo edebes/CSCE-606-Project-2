@@ -195,3 +195,10 @@ Summary:
 - overall points mostly balanced
 - go over current PRs and merge them!!
 - goal: finish presentation and code by friday, record on saturday evening
+
+### Scrum Meeting 12/1
+Attendees: Alex Gonce, Jaelen Dixon, Eric Debes, Gokulan Valavan, Yashas Suresh
+
+Summary: 
+- went over slides and assigned a part to each person, slides done by friday
+- good progress on PRs, get most everything done by tomorrow!
