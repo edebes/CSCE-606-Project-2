@@ -3,6 +3,9 @@ require "rails_helper"
 RSpec.describe "Course role management", type: :request do
   let(:owner) { User.create!(name: "Anne", email: "anne@example.com", role: "instructor", password: "password123") }
   let(:instructor) { User.create!(name: "Iris", email: "iris@example.com", role: "instructor", password: "password123") }
+  let(:outside_instructor) do
+    User.create!(name: "Omar", email: "omar@example.com", role: "instructor", password: "password123")
+  end
   let(:student) { User.create!(name: "Alice", email: "alice@example.com", role: "student", password: "password123") }
   let(:other_student) { User.create!(name: "Bob", email: "bob@example.com", role: "student", password: "password123") }
   let!(:course) { Course.create_for(owner, name: "CSCE 606") }
@@ -87,6 +90,15 @@ RSpec.describe "Course role management", type: :request do
 
       expect(response).not_to be_successful
       expect(course.reload.role_of(other_student)).to eq("student")
+    end
+
+    it "does not grant course permissions based only on a user's global instructor role" do
+      sign_in(outside_instructor)
+
+      change_role(course, student, "ta")
+
+      expect(response).not_to be_successful
+      expect(course.reload.role_of(student)).to eq("student")
     end
 
     it "rejects unsupported roles without changing the membership" do
