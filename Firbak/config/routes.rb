@@ -31,5 +31,9 @@ Rails.application.routes.draw do
     collection do
       post :join
     end
+
+    member do
+      patch "members/:user_id", action: :update_member_role, as: :member_role
+    end
   end
 end
