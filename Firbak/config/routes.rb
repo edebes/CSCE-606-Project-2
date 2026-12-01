@@ -10,7 +10,7 @@ Rails.application.routes.draw do
   post "/signup", to: "registrations#create"
 
   resources :question_sets, only: [:index, :edit, :update] do
-    resources :questions, only: [:new, :create]
+    resources :questions, only: [:new, :create, :edit, :update]
     member do
       post :launch_session
     end

@@ -21,7 +21,11 @@
   <table>
     <thead>
       <tr>
-        <th>Answers</th>
+        <th>Current Answer</th>
+        <th>New Answer</th>
+        <th>Current Feedback</th>
+        <th>New Feedback</th>
+        <th>Correct?</th>
       </tr>
     </thead>
     <tbody>
@@ -29,6 +33,9 @@
         <tr>
           <td><%= choice_form.object.body %></td>
           <td><%= choice_form.text_field :body %></td>
+          <td><%= choice_form.object.feedback %></td>
+          <td><%= choice_form.text_field :feedback %></td>
+          <td><%= choice_form.check_box :correct%></td>
         </tr>
       <% end %>
     </tbody>

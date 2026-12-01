@@ -4,7 +4,7 @@
   <div class="panel panel-narrow">
     <div class="panel-head">
       <div>
-        <h1>Edit question set</h1>
+        <h1>Edit Question Set</h1>
         <p class="lede">Update the title and which courses use this set.</p>
       </div>
       <%= link_to "← Back", question_sets_path, class: "btn-ghost" %>
@@ -67,21 +67,6 @@
       <%= form.submit "Save question set", class: "btn-block" %>
     <% end %>
 
-    <h2 class="section-title">Questions</h2>
-    <% if @question_set.questions.any? %>
-      <ol class="question-edit-list">
-        <% @question_set.questions.order(:number, :id).each do |question| %>
-          <li>
-            <span class="question-edit-number">Q<%= question.number.presence || question.id %></span>
-            <span class="question-edit-body"><%= question.body %></span>
-          </li>
-        <% end %>
-      </ol>
-      <p class="muted field-hint">Per-question editing is a separate backlog item.</p>
-    <% else %>
-      <div class="empty-state">
-        <p>No questions in this set yet.</p>
-      </div>
-    <% end %>
+    
   </div>
 </main>

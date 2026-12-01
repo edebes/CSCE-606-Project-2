@@ -20,12 +20,16 @@
     <thead>
       <tr>
         <th>Answer</th>
+        <th>Feedback</th>
+        <th>Correct?</th>
       </tr>
     </thead>
     <tbody>
-      <%= form.fields_for :choices do |choice_form| %>
+      <%= form.fields_for :choices  do |choice_form| %>
         <tr>
           <td><%= choice_form.text_field :body %></td>
+          <td><%= choice_form.text_field :feedback%></td>
+          <td><%= choice_form.check_box :correct%></td>
         </tr>
       <% end %>
     </tbody>

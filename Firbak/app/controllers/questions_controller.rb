@@ -9,6 +9,8 @@ class QuestionsController < ApplicationController
 
   def create
     @question = @question_set.questions.build(question_params)
+    @question.number = @question_set.questions.maximum(:number).to_i + 1
+    
     if @question.save
       redirect_to edit_question_set_path(@question_set), notice: "Question created."
     else
@@ -34,7 +36,7 @@ class QuestionsController < ApplicationController
   end
 
   def question_params
-    params.require(:question).permit(:body, choices_attributes: [:id, :body])
+    params.require(:question).permit(:body, choices_attributes: [:id, :body, :correct, :feedback])
   end
 
   def set_question_set

@@ -54,6 +54,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200417) do
     t.integer "owner_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["owner_id"], name: "index_question_sets_on_owner_id"
   end
 
   create_table "questions", force: :cascade do |t|
@@ -117,6 +118,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200417) do
   add_foreign_key "courses", "users", column: "owner_id"
   add_foreign_key "courses_question_sets", "courses"
   add_foreign_key "courses_question_sets", "question_sets"
+  add_foreign_key "question_sets", "users", column: "owner_id"
   add_foreign_key "questions", "question_sets"
   add_foreign_key "responses", "choices"
   add_foreign_key "responses", "questions"
