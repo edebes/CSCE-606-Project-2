@@ -1,34 +1,38 @@
-<table class="roster">
-  <caption>Members (<%= course.course_memberships.size %>)</caption>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Email</th>
-      <th>Role</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% can_assign_instructors = course.owner_id == current_user.id %>
-    <% editable_roles = CourseMembership::ROLES.dup %>
-    <% editable_roles.delete("instructor") unless can_assign_instructors %>
-    <% course.roster.each do |membership| %>
+<div class="table-wrap">
+  <table class="roster">
+    <caption>Members (<%= course.course_memberships.size %>)</caption>
+    <thead>
       <tr>
-        <td><%= membership.user.name %></td>
-        <td><%= membership.user.email %></td>
-        <td>
-          <% if membership.user_id == course.owner_id || (!can_assign_instructors && membership.role == "instructor") %>
-            <%= role_label(membership.role) %>
-          <% else %>
-            <%= form_with url: member_role_course_path(course, user_id: membership.user_id), method: :patch, local: true do %>
-              <%= label_tag "role_for_user_#{membership.user_id}", "Role for #{membership.user.name}" %>
-              <%= select_tag :role,
-                             options_for_select(editable_roles.map { |role| [ role_label(role), role ] }, membership.role),
-                             id: "role_for_user_#{membership.user_id}" %>
-              <%= submit_tag "Update role for #{membership.user.name}" %>
-            <% end %>
-          <% end %>
-        </td>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
       </tr>
-    <% end %>
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      <% can_assign_instructors = course.owner_id == current_user.id %>
+      <% editable_roles = CourseMembership::ROLES.dup %>
+      <% editable_roles.delete("instructor") unless can_assign_instructors %>
+      <% course.roster.each do |membership| %>
+        <tr>
+          <td><strong><%= membership.user.name %></strong></td>
+          <td><%= membership.user.email %></td>
+          <td>
+            <% if membership.user_id == course.owner_id || (!can_assign_instructors && membership.role == "instructor") %>
+              <span class="pill muted"><%= role_label(membership.role) %></span>
+            <% else %>
+              <%= form_with url: member_role_course_path(course, user_id: membership.user_id), method: :patch, local: true, class: "inline-form actions-tight" do %>
+                <div>
+                  <%= label_tag "role_for_user_#{membership.user_id}", "Role for #{membership.user.name}" %>
+                  <%= select_tag :role,
+                                 options_for_select(editable_roles.map { |role| [ role_label(role), role ] }, membership.role),
+                                 id: "role_for_user_#{membership.user_id}" %>
+                </div>
+                <%= submit_tag "Update role for #{membership.user.name}", class: "btn-secondary" %>
+              <% end %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
