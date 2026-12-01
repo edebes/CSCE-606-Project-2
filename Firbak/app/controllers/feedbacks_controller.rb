@@ -45,11 +45,11 @@ class FeedbacksController < ApplicationController
     end
   end
 
+  private
+
   def set_session
     @session = Session.find(params[:session_id])
   end
-
-  private
 
   def set_recipient
     @recipient = User.find(params[:to])
