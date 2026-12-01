@@ -30,6 +30,7 @@
                   <th>Student</th>
                   <th>Current question</th>
                   <th>Status</th>
+                  <th>Feedback</th>
                 </tr>
               </thead>
               <tbody>
@@ -92,13 +93,14 @@
           <% if @latest_response.feedback %>
             <p class="choice-feedback"><%= @latest_response.feedback %></p>
           <% end %>
-          <% if @latest_feedback %>
-            <div class="live-feedback panel">
-              <h3>Live feedback</h3>
-              <p><%= @latest_feedback.content %></p>
-            </div>
-          <% end %>
         <% end %>
+      <% end %>
+
+      <% if @latest_feedback %>
+        <div class="live-feedback panel">
+          <h3>Live feedback</h3>
+          <p><%= @latest_feedback.content %></p>
+        </div>
       <% end %>
 
       <% if @session.ended? %>
