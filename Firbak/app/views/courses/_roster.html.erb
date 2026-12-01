@@ -1,19 +1,21 @@
-<table class="roster">
-  <caption>Members (<%= course.course_memberships.size %>)</caption>
-  <thead>
-    <tr>
-      <th>Name</th>
-      <th>Email</th>
-      <th>Role</th>
-    </tr>
-  </thead>
-  <tbody>
-    <% course.roster.each do |membership| %>
+<div class="table-wrap">
+  <table class="roster">
+    <caption>Members (<%= course.course_memberships.size %>)</caption>
+    <thead>
       <tr>
-        <td><%= membership.user.name %></td>
-        <td><%= membership.user.email %></td>
-        <td><%= role_label(membership.role) %></td>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Role</th>
       </tr>
-    <% end %>
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      <% course.roster.each do |membership| %>
+        <tr>
+          <td><strong><%= membership.user.name %></strong></td>
+          <td><%= membership.user.email %></td>
+          <td><span class="pill muted"><%= role_label(membership.role) %></span></td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
