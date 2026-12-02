@@ -1,6 +1,7 @@
 class QuestionsController < ApplicationController
   before_action :set_question_set, only: [:new, :create]
   before_action :set_question, only: [:edit, :update]
+  before_action :require_login, :require_instructor
 
   def new
     @question = @question_set.questions.build
@@ -14,7 +15,7 @@ class QuestionsController < ApplicationController
     if @question.save
       redirect_to edit_question_set_path(@question_set), notice: "Question created."
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
@@ -25,7 +26,7 @@ class QuestionsController < ApplicationController
     if @question.update(question_params)
       redirect_to edit_question_set_path(@question.question_set), notice: "Question updated."
     else
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
 
