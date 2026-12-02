@@ -10,10 +10,13 @@ Rails.application.routes.draw do
   post "/signup", to: "registrations#create"
 
   resources :question_sets, only: [:index, :edit, :update] do
+    resources :questions, only: [:new, :create, :edit, :update]
     member do
       post :launch_session
     end
   end
+
+  resources :questions, only: [:edit, :update]
 
   get  "/sessions/join", to: "sessions#new_join", as: :join_session
   post "/sessions/join", to: "sessions#join"
@@ -36,4 +39,7 @@ Rails.application.routes.draw do
       patch "members/:user_id", action: :update_member_role, as: :member_role
     end
   end
+  
+  get "/sessions/:session_id/feedback", to: "feedbacks#new"
+  post "/sessions/:session_id/feedback", to: "feedbacks#send_feedback", as: :session_send_feedback
 end

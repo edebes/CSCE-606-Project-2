@@ -9,6 +9,13 @@ class SessionsController < ApplicationController
       @current_question = @session.current_question_for(current_user) unless @session.ended?
       # #28: the student's most recent answer, so its result and feedback stay on the page after a refresh
       @latest_response = @session.responses.where(user: current_user).order(:created_at, :id).last
+      @latest_feedback = if @current_question
+                           Feedback.where(
+                             session: @session,
+                             to_user: current_user,
+                             question: @current_question
+                           ).order(created_at: :desc, id: :desc).first
+                         end
     else
       redirect_to join_session_path, alert: "You are not a participant in this session."
       return
