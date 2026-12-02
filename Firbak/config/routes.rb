@@ -32,4 +32,7 @@ Rails.application.routes.draw do
       post :join
     end
   end
+  
+  get "/sessions/:session_id/feedback", to: "feedbacks#new"
+  post "/sessions/:session_id/feedback", to: "feedbacks#send_feedback", as: :session_send_feedback
 end

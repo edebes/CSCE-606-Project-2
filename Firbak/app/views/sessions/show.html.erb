@@ -21,7 +21,6 @@
             <span class="code"><%= @session.code %></span>
           </div>
         </div>
-
         <% student_participants = @session.participants.where(role: "student") %>
         <% if student_participants.any? %>
           <div class="table-wrap">
@@ -31,6 +30,7 @@
                   <th>Student</th>
                   <th>Current question</th>
                   <th>Status</th>
+                  <th>Feedback</th>
                 </tr>
               </thead>
               <tbody>
@@ -47,6 +47,15 @@
                       <% else %>
                         <span class="struggle-no">On track</span>
                       <% end %>
+                    </td>
+                    <td>
+                      <%= q ? link_to("Send Feedback",
+                                        session_send_feedback_path(
+                                          @session,
+                                          question: q.number,
+                                          to: participant.id
+                                        ),
+                                        class: "btn-secondary") : "" %>
                     </td>
                   </tr>
                 <% end %>
@@ -87,6 +96,13 @@
         <% end %>
       <% end %>
 
+      <% if @latest_feedback %>
+        <div class="live-feedback panel">
+          <h3>Live feedback</h3>
+          <p><%= @latest_feedback.content %></p>
+        </div>
+      <% end %>
+
       <% if @session.ended? %>
         <div class="empty-state">
           <p>Session has ended.</p>
@@ -118,9 +134,11 @@
 
       <% unless @session.ended? %>
         <div class="actions">
+          <%= button_to "Refresh", session_path(@session), method: :get, class: "btn btn-secondary" %>
           <%= button_to "Leave session", leave_session_path(@session), method: :post, class: "btn-ghost" %>
         </div>
       <% end %>
     <% end %>
   </div>
 </main>
+
