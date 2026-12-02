@@ -69,6 +69,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200417) do
     t.integer "owner_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["owner_id"], name: "index_question_sets_on_owner_id"
   end
 
   create_table "questions", force: :cascade do |t|
