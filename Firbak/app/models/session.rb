@@ -85,6 +85,30 @@ class Session < ApplicationRecord
     summary.presence || { "answered" => 0, "most_missed" => [] }
   end
 
+  # Stats derived from the stored summary snapshot, for history pages (#78).
+  def summary_answered_count
+    session_summary["answered"].to_i
+  end
+
+  def summary_participant_count
+    session_summary["participant_count"].to_i
+  end
+
+  def summary_correct_count
+    session_summary.fetch("questions", []).sum { |question| question["correct"].to_i }
+  end
+
+  # Whole-percent correct of first attempts, or nil when nobody answered.
+  def summary_accuracy_percentage
+    return nil if summary_answered_count.zero?
+
+    (summary_correct_count * 100.0 / summary_answered_count).round
+  end
+
+  def summary_most_missed_question
+    session_summary.fetch("most_missed", []).first
+  end
+
   def ordered_questions
     question_set.questions.order(:number)
   end

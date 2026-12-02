@@ -16,6 +16,28 @@ class QuestionSetsController < ApplicationController
     @taught_courses = current_user.taught_courses.order(:name)
   end
 
+  # #78: past (ended) session summaries grouped by question set, so a
+  # professor can see how the class has done on each set over time.
+  def history
+    unless current_user.can_manage_sets?
+      redirect_to join_session_path, alert: "You are not authorized to do that."
+      return
+    end
+
+    @history = QuestionSet.where(owner: current_user).order(:title).map do |question_set|
+      past_sessions = question_set.sessions.where(status: "ended").order(:updated_at, :id).to_a
+      accuracies = past_sessions.map(&:summary_accuracy_percentage).compact
+
+      {
+        question_set: question_set,
+        past_sessions: past_sessions.reverse,
+        first_accuracy: accuracies.first,
+        latest_accuracy: accuracies.last,
+        accuracy_change: accuracies.size >= 2 ? accuracies.last - accuracies.first : nil
+      }
+    end
+  end
+
   def update
     if @question_set.update(question_set_params)
       redirect_to question_sets_path, notice: "Question set updated"

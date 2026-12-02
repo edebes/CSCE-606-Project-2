@@ -35,6 +35,7 @@
           <%= link_to "Courses", courses_path %>
           <% if current_user.can_manage_sets? %>
             <%= link_to "Question sets", question_sets_path %>
+            <%= link_to "History", session_history_path %>
           <% end %>
           <button type="button" class="btn-secondary theme-toggle" id="theme-toggle" aria-label="Toggle dark mode">Theme</button>
           <%= button_to "Log out", logout_path, method: :post, class: "btn-secondary" %>
