@@ -133,7 +133,7 @@ Summary:
   - logged in as student
   - join codes are made randomly, checking against currently in use codes
 
-# Sprint 3: Nov 16-Dec 2
+# Sprint 3: Nov 16-Dec 5
 ## Goal: Finish MVP features & style project
 ## Sprint Meetings
 ### Sprint Planning 11/16
@@ -202,3 +202,13 @@ Attendees: Alex Gonce, Jaelen Dixon, Eric Debes, Gokulan Valavan, Yashas Suresh
 Summary: 
 - went over slides and assigned a part to each person, slides done by friday
 - good progress on PRs, get most everything done by tomorrow!
+
+### Sprint Meeting 12/2
+Attendees: Alex Gonce, Eric Debes, Jaelen Dixon, Gokulan Valavan, Yashas Suresh
+
+Summary: 
+- cleaning up open PRs, one left open and two tasks left
+- clarification on how roles get changed and role per course set as “Future Work”
+- extended spring to end of week so we can just have code completely done
+- added “As an Instructor, so that I can create new content for my classes, I want to be able to create question sets.” (1)
+- list when TAs/Instructors join sessions
