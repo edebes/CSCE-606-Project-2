@@ -130,6 +130,24 @@ Scenario: an instructor who joins another instructor's session gets the monitori
   And   I should see a "Leave session" button
   And   I should not see a "End session" button
 
+Scenario: a student promoted to course TA sees the monitoring view
+  Given the following course exists:
+    | name     | code   | owner_email   |
+    | CSCE 606 | ABC234 | ian@gmail.com |
+  And "Alice" is a "student" in the course "CSCE 606"
+  And the session "1234" is associated with the course "CSCE 606"
+  And I log in as "ian@gmail.com"
+  When I go to the courses page
+  And I change "Alice"'s role in "CSCE 606" to "TA"
+  Then the roster for "CSCE 606" should list "Alice" as "TA"
+  When I log out
+  And I log in as "alice@gmail.com"
+  And I join the session with code "1234"
+  Then I should see "Joined session"
+  And the participant table should include "Alice"
+  And I should not see "What is 3 * 2?"
+  And I should not be able to submit an answer
+
 # Navigation
 
 Scenario: an instructor lands on their question sets after logging in

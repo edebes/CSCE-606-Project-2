@@ -22,6 +22,10 @@ Feature: Course role management
     Then the role selector for "Alice" should offer "Student", "TA", and "Instructor"
     When I change "Alice"'s role in "CSCE 606" to "TA"
     Then the roster for "CSCE 606" should list "Alice" as "TA"
+    When I log out
+    And I log in as "alice@example.com"
+    And I go to the courses page
+    Then I should see "Your role: TA"
 
   Scenario: The course owner can promote a member to instructor
     Given I log in as "anne@example.com"
