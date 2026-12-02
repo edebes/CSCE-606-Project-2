@@ -1,51 +1,77 @@
 Given "a question {string} with an incorrect choice {string} and feedback {string}" do |body, choice_body, feedback|
-  @question = create(:question, body: body)
-  @wrong_choice = create(:choice, question: @question, body: choice_body, correct: false, feedback: feedback)
+  @question_body = body
+  @wrong_choice_attributes = { body: choice_body, correct: false, feedback: feedback }
 end
 
-Given "the question has a correct choice {string}" do |choice_body|
-  @correct_choice = create(:choice, question: @question, body: choice_body, correct: true)
+Given "the question has a correct choice of {string}" do |choice_body|
+  @correct_choice_attributes = { body: choice_body, correct: true }
 end
 
 Given "an instructor has launched a session for the question set" do
-  instructor = create(:user, role: :instructor)
-  question_set = create(:question_set, owner: instructor, questions: [ @question ])
-  @session = question_set.launch_session
+  password = "password123"
+  @instructor = User.create!(
+    name: "Resubmission Instructor",
+    email: "instructor-#{SecureRandom.hex(6)}@example.test",
+    role: "instructor",
+    password: password,
+    password_confirmation: password
+  )
+  question_set = QuestionSet.create!(title: "Resubmission set", owner: @instructor)
+  @question = question_set.questions.create!(body: @question_body, number: 1)
+  @wrong_choice = @question.choices.create!(@wrong_choice_attributes)
+  @correct_choice = @question.choices.create!(@correct_choice_attributes)
+  @session = Session.start(question_set_id: question_set.id, host: @instructor)
 end
 
 Given "I am signed in as a student" do
-  @student = create(:user, role: :student)
-  sign_in @student
+  password = "password123"
+  @student = User.create!(
+    name: "Resubmission Student",
+    email: "student-#{SecureRandom.hex(6)}@example.test",
+    role: "student",
+    password: password,
+    password_confirmation: password
+  )
+  visit login_path
+  fill_in "Email", with: @student.email
+  fill_in "Password", with: password
+  click_button "Log in"
 end
 
-Given "I haved joined the session with the correct code" do
+Given "I have joined the session with the correct code" do
   visit join_session_path
   fill_in "Session code", with: @session.code
   click_button "Join"
 end
 
-When "I select the choice {string} and submit my answer" do |choice_body|
-  choose choice_body
-  click_button "Submit"
+Given "a session is active for a question set" do
+  expect(@session).to be_active
 end
 
-When "I resubmit and select the choice {string}" do |choice_body|
-  click_button "Resubmit"
-  choose choice_body
-  click_button "Submit"
+Given "I have not joined the session" do
+  @session.participants.delete(@student)
 end
 
-When "I resubmit and select the choice {string} again" do |choice_body|
-  click_button "Resubmit"
-  choose choice_body
-  click_button "Submit"
+When "the instructor ends the session" do
+  @session.end
+  visit session_path(@session)
 end
 
-Then "I should expect to see the feedback {string}" do |text|
+When "I attempt to resubmit an answer directly" do
+  @response_count_before_attempt = @session.responses.count
+  page.driver.submit :post, session_responses_path(@session), { choice_id: @wrong_choice.id }
+end
+
+When "I attempt to submit an answer directly" do
+  @response_count_before_attempt = @session.responses.count
+  page.driver.submit :post, session_responses_path(@session), { choice_id: @wrong_choice.id }
+end
+
+Then "I should see the feedback {string}" do |text|
   expect(page).to have_content(text)
 end
 
-Then "I should expect to see the feedback {string} again" do |text|
+Then "I should see the feedback {string} again" do |text|
   expect(page).to have_content(text)
 end
 
@@ -53,12 +79,18 @@ Then "I should see a {string} button" do |label|
   expect(page).to have_button(label)
 end
 
-Then "I should still see a {string} button" do |label|
-  expect(page).to have_button(label)
+Then "I should see an error indicating I am not part of the session" do
+  expect(page).to have_content("You are not a participant in this session.")
 end
 
-Then "I shuold not see a {string} button" do |label|
-  expect(page).to have_no_button(label)
+Then "I should see an error indicating the session has ended" do
+  expect(page).to have_content("Session has ended.")
 end
 
-# "I should see {string}" is defined in feedbacks_steps.rb — do not redefine.
+Then "{int} answers should have been recorded for the question" do |count|
+  expect(@session.responses.where(user: @student, question: @question).count).to eq(count)
+end
+
+Then "the answer should not have been recorded" do
+  expect(@session.responses.count).to eq(@response_count_before_attempt)
+end
