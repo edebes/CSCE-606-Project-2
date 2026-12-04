@@ -9,6 +9,8 @@ Rails.application.routes.draw do
   get "/signup", to: "registrations#new", as: :signup
   post "/signup", to: "registrations#create"
 
+  get "/history", to: "question_sets#history", as: :session_history
+
   resources :question_sets, only: [:index, :edit, :update] do
     resources :questions, only: [:new, :create, :edit, :update]
     member do
