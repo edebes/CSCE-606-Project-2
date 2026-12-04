@@ -135,7 +135,14 @@ Scenario: a student promoted to course TA sees the monitoring view
     | name     | code   | owner_email   |
     | CSCE 606 | ABC234 | ian@gmail.com |
   And "Alice" is a "student" in the course "CSCE 606"
+  And the following users exist:
+    | id | name | email         | password    | role    |
+    | 5  | Bob  | bob@gmail.com | password123 | student |
+  And "Bob" is a "student" in the course "CSCE 606"
   And the session "1234" is associated with the course "CSCE 606"
+  And the following participants exist:
+    | session_id | user_id |
+    | 1          | 5       |
   And I log in as "ian@gmail.com"
   When I go to the courses page
   And I change "Alice"'s role in "CSCE 606" to "TA"
@@ -144,7 +151,8 @@ Scenario: a student promoted to course TA sees the monitoring view
   And I log in as "alice@gmail.com"
   And I join the session with code "1234"
   Then I should see "Joined session"
-  And the participant table should include "Alice"
+  And the participant table should include "Bob"
+  And the participant table should not include "Alice"
   And I should not see "What is 3 * 2?"
   And I should not be able to submit an answer
 

@@ -21,7 +21,7 @@
             <span class="code"><%= @session.code %></span>
           </div>
         </div>
-        <% student_participants = @session.participants.where(role: "student") %>
+        <% student_participants = @session.student_participants %>
         <% if student_participants.any? %>
           <div class="table-wrap">
             <table id="participants">

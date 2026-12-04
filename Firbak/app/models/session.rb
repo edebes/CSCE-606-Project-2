@@ -89,6 +89,14 @@ class Session < ApplicationRecord
     question_set.questions.order(:number)
   end
 
+  def student_participants
+    if course
+      course.students.where(id: participants.select(:id))
+    else
+      participants.where(role: "student")
+    end
+  end
+
   def current_question_for(student)
     done = responses.where(user_id: student.id, correct: true).select(:question_id)
     ordered_questions.where.not(id: done).first
@@ -159,7 +167,7 @@ class Session < ApplicationRecord
 
     {
       "answered" => first_attempts.size,
-      "participant_count" => participants.where(role: "student").count,
+      "participant_count" => student_participants.count,
       "questions" => questions,
       "most_missed" => most_missed.map { |question| question.slice("question_id", "number", "body", "answered", "missed") }
     }
