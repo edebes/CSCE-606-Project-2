@@ -23,6 +23,13 @@ When("I visit the home page") do
   visit root_path
 end
 
+Given("the session {string} is associated with the course {string}") do |code, course_name|
+  live_session = Session.find_by!(code: code)
+  course = Course.find_by!(name: course_name)
+  course.question_sets << live_session.question_set unless course.question_sets.exists?(id: live_session.question_set_id)
+  live_session.update!(course: course)
+end
+
 Then("I should be on the join session page") do
   expect(page).to have_current_path(join_session_path, ignore_query: true)
 end

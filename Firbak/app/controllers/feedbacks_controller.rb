@@ -67,7 +67,7 @@ class FeedbacksController < ApplicationController
       return
     end
 
-    allowed = current_user.can_give_live_feedback? &&
+    allowed = (current_user.can_give_live_feedback? || @session.course&.user_can_give_live_feedback?(current_user)) &&
               (@session.host_id == current_user.id ||
                @session.participants.exists?(id: current_user.id))
     

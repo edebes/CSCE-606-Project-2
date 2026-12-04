@@ -44,7 +44,7 @@ Scenario: a TA joins and sees the monitoring view
   When  I join the session with code "1234"
   Then  I should see "Joined session"
   And   I should be in the live session "1234"
-  And   I should see "Struggling"
+  And   I should see "On track"
   And   the participant table should include "Alice"
   And   the participant table should not include "Theo"
   And   I should not see "What is 3 * 2?"
@@ -72,7 +72,7 @@ Scenario: a TA sees when a student is struggling
   And   I log out
   And   I log in as "theo@gmail.com"
   When  I join the session with code "1234"
-  Then  the participant table should include "Yes"
+  Then  the participant table should include "Needs help"
 
 Scenario: a TA leaving does not end the session
   Given I log in as "theo@gmail.com"
@@ -129,6 +129,32 @@ Scenario: an instructor who joins another instructor's session gets the monitori
   And   the participant table should not include "Ian"
   And   I should see a "Leave session" button
   And   I should not see a "End session" button
+
+Scenario: a student promoted to course TA sees the monitoring view
+  Given the following course exists:
+    | name     | code   | owner_email   |
+    | CSCE 606 | ABC234 | ian@gmail.com |
+  And "Alice" is a "student" in the course "CSCE 606"
+  And the following users exist:
+    | id | name | email         | password    | role    |
+    | 5  | Bob  | bob@gmail.com | password123 | student |
+  And "Bob" is a "student" in the course "CSCE 606"
+  And the session "1234" is associated with the course "CSCE 606"
+  And the following participants exist:
+    | session_id | user_id |
+    | 1          | 5       |
+  And I log in as "ian@gmail.com"
+  When I go to the courses page
+  And I change "Alice"'s role in "CSCE 606" to "TA"
+  Then the roster for "CSCE 606" should list "Alice" as "TA"
+  When I log out
+  And I log in as "alice@gmail.com"
+  And I join the session with code "1234"
+  Then I should see "Joined session"
+  And the participant table should include "Bob"
+  And the participant table should not include "Alice"
+  And I should not see "What is 3 * 2?"
+  And I should not be able to submit an answer
 
 # Navigation
 

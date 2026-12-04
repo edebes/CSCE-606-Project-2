@@ -3,7 +3,7 @@ class SessionsController < ApplicationController
 
   def show
     @session = Session.find(params[:id])
-    if @session.host_id == current_user.id || (@session.participants.include?(current_user) && current_user.can_give_live_feedback?)
+    if @session.host_id == current_user.id || (@session.participants.include?(current_user) && (current_user.can_give_live_feedback? || @session.course&.user_can_give_live_feedback?(current_user)))
       @host_view = true
     elsif @session.participants.include?(current_user)
       @current_question = @session.current_question_for(current_user) unless @session.ended?

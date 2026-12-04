@@ -40,6 +40,34 @@ class CoursesController < ApplicationController
     end
   end
 
+  def update_member_role
+    course = Course.find(params[:id])
+
+    unless course.instructor?(current_user)
+      return redirect_to courses_path, alert: "You are not authorized to do that"
+    end
+
+    membership = course.course_memberships.find_by(user_id: params[:user_id])
+    return head :not_found unless membership
+
+    role = params[:role].to_s
+    unless CourseMembership::ROLES.include?(role)
+      return redirect_to courses_path, alert: "Invalid course role"
+    end
+
+    is_course_owner = course.owner_id == current_user.id
+    is_target_owner = course.owner_id == membership.user_id
+    if (role == "instructor" && !is_course_owner) || (is_target_owner && role != "instructor")
+      return redirect_to courses_path, alert: "You are not authorized to do that"
+    end
+
+    if membership.update(role: role)
+      redirect_to courses_path, notice: "Role updated"
+    else
+      redirect_to courses_path, alert: membership.errors.full_messages.to_sentence
+    end
+  end
+
   private
 
   def course_params

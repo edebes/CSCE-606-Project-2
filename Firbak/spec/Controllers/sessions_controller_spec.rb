@@ -216,6 +216,22 @@ RSpec.describe SessionsController, type: :controller do
         expect(table).not_to include("Theo TA")
       end
 
+      it "uses course membership roles to list session students" do
+        course = Course.create_for(host, name: "Session course")
+        course.question_sets << question_set
+        course.add_member(student, "ta")
+        course.add_member(ta, "student")
+        live_session.update!(course: course)
+        live_session.join(student, "7876")
+        live_session.join(ta, "7876")
+        log_in(host)
+        get :show, params: { id: live_session.id }
+
+        table = response.body[/<table.*?<\/table>/m]
+        expect(table).to include("Theo TA")
+        expect(table).not_to include("Alice Student")
+      end
+
       it "shows the summary link to the host once the session has ended" do
         live_session.end
         log_in(host)
