@@ -14,7 +14,8 @@
         <%= link_to "Join a session", join_session_path, class: "btn-secondary" %>
       </div>
     </div>
-
+    <%= link_to "Create a new Question Set", new_question_set_path%>
+    <br><br>
     <% if @question_sets.any? %>
       <div class="table-wrap">
         <table>
