@@ -3,6 +3,23 @@ class QuestionSetsController < ApplicationController
   before_action :set_question_set, only: [:edit, :update, :launch_session]
   before_action :require_owner, only: [:edit, :update]
 
+  def new
+    @question_set = QuestionSet.new
+    render :new
+  end
+
+  def create
+    @question_set = QuestionSet.new(params.require(:question_set).permit(:title))
+    @question_set.owner = current_user
+    if @question_set.save!
+      flash[:success] = "New Question Set successfully added!"
+      redirect_to question_sets_url
+    else
+      flash.now[:error] = "Question Set creation failed"
+      render :new
+    end
+  end
+
   def index
     @question_sets = if current_user.can_manage_sets?
                        QuestionSet.where(owner: current_user).includes(:courses).order(:title)

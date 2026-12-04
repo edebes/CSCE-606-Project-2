@@ -1,0 +1,12 @@
+<div>
+<h1>New Question Set</h1>
+<p class="lede">Create the title, questions, and which courses use this set.</p>
+</div>
+<%= link_to "← Back", question_sets_path, class: "btn-ghost" %>
+
+<%= form_with model: @question_set, url: question_sets_path, method: :post, local: true do |f| %>
+    
+  <%= f.text_field :title %>
+  <%= f.hidden_field :owner, value: current_user %>
+  <%= f.submit %>
+<% end %>
