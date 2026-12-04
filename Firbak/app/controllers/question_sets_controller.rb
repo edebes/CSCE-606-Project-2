@@ -11,9 +11,9 @@ class QuestionSetsController < ApplicationController
   def create
     @question_set = QuestionSet.new(params.require(:question_set).permit(:title))
     @question_set.owner = current_user
-    if @question_set.save!
+    if @question_set.save
       flash[:success] = "New Question Set successfully added!"
-      redirect_to question_sets_url
+      redirect_to edit_question_set_url(@question_set)
     else
       flash.now[:error] = "Question Set creation failed"
       render :new
