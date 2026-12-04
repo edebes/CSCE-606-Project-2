@@ -44,7 +44,7 @@ Scenario: a TA joins and sees the monitoring view
   When  I join the session with code "1234"
   Then  I should see "Joined session"
   And   I should be in the live session "1234"
-  And   I should see "Struggling"
+  And   I should see "On track"
   And   the participant table should include "Alice"
   And   the participant table should not include "Theo"
   And   I should not see "What is 3 * 2?"
@@ -72,7 +72,7 @@ Scenario: a TA sees when a student is struggling
   And   I log out
   And   I log in as "theo@gmail.com"
   When  I join the session with code "1234"
-  Then  the participant table should include "Yes"
+  Then  the participant table should include "Needs help"
 
 Scenario: a TA leaving does not end the session
   Given I log in as "theo@gmail.com"
