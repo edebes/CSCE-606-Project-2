@@ -30,7 +30,7 @@
       </strong>
       <nav class="nav-links" aria-label="Main">
         <% if logged_in? %>
-          <span class="user-chip"><%= current_user.name %> · <%= current_user.role %></span>
+          <span class="user-chip"><%= current_user.name %></span>
           <%= link_to "Join", join_session_path %>
           <%= link_to "Courses", courses_path %>
           <% if current_user.can_manage_sets? %>
