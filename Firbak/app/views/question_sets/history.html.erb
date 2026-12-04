@@ -1,0 +1,93 @@
+<% content_for :title, "Past sessions · Firbak" %>
+
+<main class="page">
+  <div class="panel">
+    <div class="panel-head">
+      <div>
+        <h1>Past session summaries</h1>
+        <p class="lede">How your class has done on each question set over time. Open a session for its full summary.</p>
+      </div>
+      <%= link_to "Question sets", question_sets_path, class: "btn-secondary" %>
+    </div>
+
+    <% if @history.empty? %>
+      <div class="empty-state">
+        <p>No question sets yet. Your past sessions will appear here once you have hosted and ended one.</p>
+      </div>
+    <% else %>
+      <% @history.each do |entry| %>
+        <% question_set = entry[:question_set] %>
+        <% past_sessions = entry[:past_sessions] %>
+        <section class="history-set" id="<%= dom_id(question_set, :history) %>">
+          <div class="panel-head">
+            <div>
+              <h2><%= question_set.title %></h2>
+              <p class="muted"><%= pluralize(past_sessions.size, "past session") %></p>
+            </div>
+            <%= link_to "Open set", question_sets_path, class: "btn-ghost" %>
+          </div>
+
+          <% if entry[:accuracy_change] %>
+            <p class="history-trend">
+              Class accuracy over time:
+              <%= entry[:first_accuracy] %>% &rarr; <%= entry[:latest_accuracy] %>%
+              (<%= format("%+d", entry[:accuracy_change]) %> points)
+            </p>
+          <% elsif entry[:latest_accuracy] %>
+            <p class="history-trend">Latest class accuracy: <%= entry[:latest_accuracy] %>%</p>
+          <% end %>
+
+          <% if past_sessions.empty? %>
+            <div class="empty-state">
+              <p>No past sessions yet for this set. End a live session and its summary will appear here.</p>
+            </div>
+          <% else %>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Code</th>
+                    <th>Participants</th>
+                    <th>Answers</th>
+                    <th>Accuracy</th>
+                    <th>Most missed</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% past_sessions.each do |live_session| %>
+                    <% most_missed = live_session.summary_most_missed_question %>
+                    <tr>
+                      <td><%= live_session.updated_at.strftime("%b %-d, %Y · %l:%M %p") %></td>
+                      <td><span class="pill muted"><%= live_session.code %></span></td>
+                      <td><%= live_session.summary_participant_count %></td>
+                      <td><%= live_session.summary_answered_count %></td>
+                      <td>
+                        <% if live_session.summary_accuracy_percentage %>
+                          <%= live_session.summary_accuracy_percentage %>%
+                          <span class="muted">(<%= live_session.summary_correct_count %>/<%= live_session.summary_answered_count %> correct)</span>
+                        <% else %>
+                          <span class="muted">No answers</span>
+                        <% end %>
+                      </td>
+                      <td>
+                        <% if most_missed %>
+                          <%= most_missed["body"] %>
+                          <span class="muted">(<%= most_missed["missed"] %> of <%= most_missed["answered"] %> missed)</span>
+                        <% else %>
+                          <span class="muted">—</span>
+                        <% end %>
+                      </td>
+                      <td><%= link_to "Summary", summary_session_path(live_session), class: "btn-secondary" %></td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% end %>
+        </section>
+      <% end %>
+    <% end %>
+  </div>
+</main>

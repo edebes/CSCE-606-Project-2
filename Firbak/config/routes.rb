@@ -10,7 +10,8 @@ Rails.application.routes.draw do
   post "/signup", to: "registrations#create"
   post "question_sets", to: "question_sets#create"
   get "question_sets/new", to: 'question_sets#new', as: 'new_question_set'
-
+  
+  get "/history", to: "question_sets#history", as: :session_history
 
   resources :question_sets, only: [:new, :create, :index, :edit, :update] do
     resources :questions, only: [:new, :create, :edit, :update]
@@ -36,6 +37,10 @@ Rails.application.routes.draw do
   resources :courses, only: [ :index, :new, :create ] do
     collection do
       post :join
+    end
+
+    member do
+      patch "members/:user_id", action: :update_member_role, as: :member_role
     end
   end
   

@@ -75,6 +75,14 @@ class Course < ApplicationRecord
         role_of(user) == "instructor"
     end
 
+    def ta?(user)
+      role_of(user) == "ta"
+    end
+
+    def user_can_give_live_feedback?(user)
+      instructor?(user) || ta?(user)
+    end
+
     def roster
         course_memberships.to_a.sort_by do |membership|
             [ CourseMembership::ROLES.index(membership.role), membership.user.name.downcase ]
