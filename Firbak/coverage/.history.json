@@ -1,0 +1,199 @@
+{
+  "simplecov_history": {
+    "format_version": 1,
+    "entries": [
+      {
+        "created_at": "2026-12-04T18:12:41Z",
+        "branch": "feature/code-cleanup-83",
+        "commit": "36cf6b2df95b2342177db1892fd7c80d7ba296c8",
+        "totals": {
+          "line": 83.3
+        },
+        "groups": {
+          "Controllers": {
+            "line": 72.93
+          },
+          "Helpers": {
+            "line": 75.0
+          },
+          "Jobs": {
+            "line": 0.0
+          },
+          "Mailers": {
+            "line": 0.0
+          },
+          "Models": {
+            "line": 96.94
+          }
+        },
+        "files": {
+          "app/controllers/application_controller.rb": {
+            "line": 100.0
+          },
+          "app/controllers/courses_controller.rb": {
+            "line": 100.0
+          },
+          "app/controllers/feedbacks_controller.rb": {
+            "line": 97.5
+          },
+          "app/controllers/logins_controller.rb": {
+            "line": 100.0
+          },
+          "app/controllers/question_sets_controller.rb": {
+            "line": 27.27
+          },
+          "app/controllers/questions_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/registrations_controller.rb": {
+            "line": 76.47
+          },
+          "app/controllers/responses_controller.rb": {
+            "line": 87.5
+          },
+          "app/controllers/sessions_controller.rb": {
+            "line": 88.33
+          },
+          "app/helpers/application_helper.rb": {
+            "line": 100.0
+          },
+          "app/helpers/courses_helper.rb": {
+            "line": 66.66
+          },
+          "app/jobs/application_job.rb": {
+            "line": 0.0
+          },
+          "app/mailers/application_mailer.rb": {
+            "line": 0.0
+          },
+          "app/models/application_record.rb": {
+            "line": 100.0
+          },
+          "app/models/choice.rb": {
+            "line": 100.0
+          },
+          "app/models/course.rb": {
+            "line": 91.37
+          },
+          "app/models/course_membership.rb": {
+            "line": 100.0
+          },
+          "app/models/feedback.rb": {
+            "line": 100.0
+          },
+          "app/models/question.rb": {
+            "line": 100.0
+          },
+          "app/models/question_set.rb": {
+            "line": 81.81
+          },
+          "app/models/response.rb": {
+            "line": 100.0
+          },
+          "app/models/session.rb": {
+            "line": 100.0
+          },
+          "app/models/user.rb": {
+            "line": 100.0
+          }
+        }
+      },
+      {
+        "created_at": "2026-12-04T18:16:20Z",
+        "branch": "feature/code-cleanup-83",
+        "commit": "36cf6b2df95b2342177db1892fd7c80d7ba296c8",
+        "totals": {
+          "line": 88.46
+        },
+        "groups": {
+          "Controllers": {
+            "line": 81.95
+          },
+          "Helpers": {
+            "line": 100.0
+          },
+          "Jobs": {
+            "line": 0.0
+          },
+          "Mailers": {
+            "line": 0.0
+          },
+          "Models": {
+            "line": 97.37
+          }
+        },
+        "files": {
+          "app/controllers/application_controller.rb": {
+            "line": 100.0
+          },
+          "app/controllers/courses_controller.rb": {
+            "line": 100.0
+          },
+          "app/controllers/feedbacks_controller.rb": {
+            "line": 97.5
+          },
+          "app/controllers/logins_controller.rb": {
+            "line": 100.0
+          },
+          "app/controllers/question_sets_controller.rb": {
+            "line": 77.27
+          },
+          "app/controllers/questions_controller.rb": {
+            "line": 0.0
+          },
+          "app/controllers/registrations_controller.rb": {
+            "line": 88.23
+          },
+          "app/controllers/responses_controller.rb": {
+            "line": 87.5
+          },
+          "app/controllers/sessions_controller.rb": {
+            "line": 88.33
+          },
+          "app/helpers/application_helper.rb": {
+            "line": 100.0
+          },
+          "app/helpers/courses_helper.rb": {
+            "line": 100.0
+          },
+          "app/jobs/application_job.rb": {
+            "line": 0.0
+          },
+          "app/mailers/application_mailer.rb": {
+            "line": 0.0
+          },
+          "app/models/application_record.rb": {
+            "line": 100.0
+          },
+          "app/models/choice.rb": {
+            "line": 100.0
+          },
+          "app/models/course.rb": {
+            "line": 93.1
+          },
+          "app/models/course_membership.rb": {
+            "line": 100.0
+          },
+          "app/models/feedback.rb": {
+            "line": 100.0
+          },
+          "app/models/question.rb": {
+            "line": 100.0
+          },
+          "app/models/question_set.rb": {
+            "line": 81.81
+          },
+          "app/models/response.rb": {
+            "line": 100.0
+          },
+          "app/models/session.rb": {
+            "line": 100.0
+          },
+          "app/models/user.rb": {
+            "line": 100.0
+          }
+        }
+      }
+    ]
+  }
+}
