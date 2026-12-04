@@ -8,8 +8,12 @@ Rails.application.routes.draw do
   post "/logout", to: "logins#destroy", as: :logout
   get "/signup", to: "registrations#new", as: :signup
   post "/signup", to: "registrations#create"
+  post "question_sets", to: "question_sets#create"
+  get "question_sets/new", to: 'question_sets#new', as: 'new_question_set'
+  
+  get "/history", to: "question_sets#history", as: :session_history
 
-  resources :question_sets, only: [:index, :edit, :update] do
+  resources :question_sets, only: [:new, :create, :index, :edit, :update] do
     resources :questions, only: [:new, :create, :edit, :update]
     member do
       post :launch_session

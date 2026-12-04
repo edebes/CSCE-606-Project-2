@@ -3,6 +3,23 @@ class QuestionSetsController < ApplicationController
   before_action :set_question_set, only: [:edit, :update, :launch_session]
   before_action :require_owner, only: [:edit, :update]
 
+  def new
+    @question_set = QuestionSet.new
+    render :new
+  end
+
+  def create
+    @question_set = QuestionSet.new(params.require(:question_set).permit(:title))
+    @question_set.owner = current_user
+    if @question_set.save
+      flash[:success] = "New Question Set successfully added!"
+      redirect_to edit_question_set_url(@question_set)
+    else
+      flash.now[:error] = "Question Set creation failed"
+      render :new
+    end
+  end
+
   def index
     @question_sets = if current_user.can_manage_sets?
                        QuestionSet.where(owner: current_user).includes(:courses).order(:title)
@@ -14,6 +31,28 @@ class QuestionSetsController < ApplicationController
   
   def edit
     @taught_courses = current_user.taught_courses.order(:name)
+  end
+
+  # #78: past (ended) session summaries grouped by question set, so a
+  # professor can see how the class has done on each set over time.
+  def history
+    unless current_user.can_manage_sets?
+      redirect_to join_session_path, alert: "You are not authorized to do that."
+      return
+    end
+
+    @history = QuestionSet.where(owner: current_user).order(:title).map do |question_set|
+      past_sessions = question_set.sessions.where(status: "ended").order(:updated_at, :id).to_a
+      accuracies = past_sessions.map(&:summary_accuracy_percentage).compact
+
+      {
+        question_set: question_set,
+        past_sessions: past_sessions.reverse,
+        first_accuracy: accuracies.first,
+        latest_accuracy: accuracies.last,
+        accuracy_change: accuracies.size >= 2 ? accuracies.last - accuracies.first : nil
+      }
+    end
   end
 
   def update
