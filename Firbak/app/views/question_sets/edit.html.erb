@@ -43,6 +43,9 @@
                         edit_question_path(question),
                         method: :get %>
         </td>
+        <td>
+          <%= button_tag "Delete Question", type: "submit", form: dom_id(question, :delete), class: "btn-ghost" %>
+        </td>
       </tr>
     <% end %>
   </tbody>
@@ -67,6 +70,10 @@
 
       <%= form.submit "Save question set", class: "btn-block" %>
     <% end %>
-    
+    <% @question_set.questions.each do |question| %>
+      <%= form_with url: question_path(question), method: :delete, local: true, id: dom_id(question, :delete),
+                    data: { turbo_confirm: "Delete the question \"#{question.body}\"?" } do %>
+      <% end %>
+    <% end %>
   </div>
 </main>

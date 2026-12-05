@@ -53,12 +53,30 @@ Scenario: delete a question set
   Then I should see "Question set deleted"
   And  the question set "Howdy" should not be listed
 
+Scenario: delete a question from a set
+  When I add the question "What is 3 * 2?" to the question set "Howdy" with choices:
+  | body | correct | feedback |
+  | 5    | false   | Nope     |
+  | 6    | true    |          |
+  And  I delete the question "What is 3 * 2?"
+  Then I should see "Question deleted."
+  And  I should not see "What is 3 * 2?"
+
 Scenario: cannot save a question with no correct answer
   When I add the question "What is 3 * 2?" to the question set "Howdy" with choices:
   | body | correct | feedback |
   | 5    | false   | Nope     |
   | 6    | false   |          |
   Then I should see "Each question must have a correct answer"
+
+Scenario: cannot edit a question so that no answer is correct
+  When I add the question "What is 3 * 2?" to the question set "Howdy" with choices:
+  | body | correct | feedback |
+  | 5    | false   | Nope     |
+  | 6    | true    |          |
+  And  I edit the question "What is 3 * 2?" so that no answer is correct
+  Then I should see "Each question must have a correct answer"
+  And  the question "What is 3 * 2?" should have the correct answer "6"
 
 Scenario: cannot save a question set without a title
   When I create a question set ""

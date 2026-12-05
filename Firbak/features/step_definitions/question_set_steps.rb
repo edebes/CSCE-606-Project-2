@@ -67,3 +67,16 @@ end
 Then("the question {string} should have the correct answer {string}") do |body, answer|
   expect(Question.find_by!(body: body).correct_choice.body).to eq(answer)
 end
+
+When("I edit the question {string} so that no answer is correct") do |body|
+  question = Question.find_by!(body: body)
+  visit edit_question_path(question)
+  question.choices.size.times { |i| uncheck "question[choices_attributes][#{i}][correct]" }
+  click_button "Save question"
+end
+
+When("I delete the question {string}") do |body|
+  question = Question.find_by!(body: body)
+  visit edit_question_set_path(question.question_set)
+  within("tr", text: body) { click_button "Delete Question" }
+end

@@ -144,16 +144,6 @@ class Session < ApplicationRecord
     response
   end
 
-  def progress_for(student)
-    total_questions = question_set.questions.count
-    answered_questions = responses.where(user_id: student.id, correct: true).distinct.count(:question_id)
-    {
-      total_questions: total_questions,
-      answered_questions: answered_questions,
-      progress_percentage: total_questions.zero? ? 0 : (answered_questions.to_f / total_questions * 100).round(2)
-    }
-  end
-
   private
 
   # #32: counts each student's FIRST attempt per question, so getting it right

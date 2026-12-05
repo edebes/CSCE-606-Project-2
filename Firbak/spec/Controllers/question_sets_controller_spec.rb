@@ -44,6 +44,7 @@ RSpec.describe QuestionSetsController, type: :controller do
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("Howdy")
       expect(response.body).not_to include("Physics Review")
+      expect(response.body).to include("Delete")
     end
 
     it "shows a student no sets" do
@@ -53,12 +54,22 @@ RSpec.describe QuestionSetsController, type: :controller do
       expect(response.body).to include("No question sets available.")
     end
 
-    it "offers a course picker for sets used in the instructor's courses" do
+    it "offers a course picker, with no blank choice, for sets used in the instructor's courses" do
       howdy.courses << course
       log_in(anne)
       get :index
 
       expect(response.body).to include("CSCE 606")
+      expect(response.body).to include("Start session")
+      expect(response.body).not_to include("No course")
+    end
+
+    it "has no Start session button for a set that is in no course" do
+      log_in(anne)
+      get :index
+
+      expect(response.body).not_to include("Start session")
+      expect(response.body).to include("Add this set to a course to start a session")
     end
   end
 
@@ -155,24 +166,50 @@ RSpec.describe QuestionSetsController, type: :controller do
     end
   end
 
-  describe "POST #launch_session" do
-    it "starts a session for a set with questions" do
-      add_question(howdy)
+  describe "DELETE #destroy" do
+    it "deletes the owner's set" do
       log_in(anne)
 
-      expect { post :launch_session, params: { id: howdy.id } }.to change(Session, :count).by(1)
-      expect(response).to redirect_to(session_path(Session.order(:id).last))
-      expect(flash[:notice]).to eq("Session started")
+      expect { delete :destroy, params: { id: howdy.id } }.to change(QuestionSet, :count).by(-1)
+      expect(response).to redirect_to(question_sets_path)
+      expect(flash[:notice]).to eq("Question set deleted")
     end
 
+    it "does not let another instructor delete the set" do
+      log_in(anne)
+
+      expect { delete :destroy, params: { id: physics.id } }.not_to change(QuestionSet, :count)
+      expect(flash[:alert]).to eq("You are not authorized to do that")
+    end
+
+    it "does not let a student delete a set" do
+      log_in(john)
+
+      expect { delete :destroy, params: { id: howdy.id } }.not_to change(QuestionSet, :count)
+      expect(flash[:alert]).to eq("You are not authorized to do that")
+    end
+  end
+
+  describe "POST #launch_session" do
     it "starts a session for one of the set's courses" do
       add_question(howdy)
       howdy.courses << course
       log_in(anne)
 
-      post :launch_session, params: { id: howdy.id, course_id: course.id }
+      expect { post :launch_session, params: { id: howdy.id, course_id: course.id } }.to change(Session, :count).by(1)
 
       expect(Session.order(:id).last.course).to eq(course)
+      expect(response).to redirect_to(session_path(Session.order(:id).last))
+      expect(flash[:notice]).to eq("Session started")
+    end
+
+    it "refuses to start a session without a course" do
+      add_question(howdy)
+      howdy.courses << course
+      log_in(anne)
+
+      expect { post :launch_session, params: { id: howdy.id, course_id: "" } }.not_to change(Session, :count)
+      expect(flash[:alert]).to eq("Choose a course before starting a session")
     end
 
     it "refuses a course the set is not part of" do

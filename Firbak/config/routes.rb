@@ -13,8 +13,8 @@ Rails.application.routes.draw do
   
   get "/history", to: "question_sets#history", as: :session_history
 
-  resources :question_sets, only: [:new, :create, :index, :edit, :update] do
-    resources :questions, only: [:new, :create, :edit, :update]
+  resources :question_sets, only: [:new, :create, :index, :edit, :update, :destroy] do
+    resources :questions, only: [:new, :create, :edit, :update, :destroy]
     member do
       post :launch_session
     end

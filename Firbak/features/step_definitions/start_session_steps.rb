@@ -15,13 +15,19 @@
 #   - on success, redirect to the session page showing "Session started" and
 #     the join code
 
+Given("the question set {string} is in the course {string}") do |title, course_name|
+  Course.find_by!(name: course_name).question_sets << QuestionSet.find_by!(title: title)
+end
+
+When("I go to the question sets page") do
+  visit question_sets_path
+end
+
 When("I start a session on the question set {string}") do |title|
   visit question_sets_path
   within("tr", text: title) { click_button "Start session" }
 end
 
-# Sends the request directly, the way someone could by crafting it by hand -
-# used for sets the logged-in user shouldn't even see a button for.
 When("I try to start a session on the question set {string}") do |title|
   question_set = QuestionSet.find_by!(title: title)
   page.driver.submit :post, launch_session_question_set_path(question_set), {}
@@ -36,6 +42,15 @@ end
 Then("a live session should exist for {string}") do |title|
   question_set = QuestionSet.find_by!(title: title)
   expect(Session.where(question_set: question_set, status: "active")).to exist
+end
+
+Then("the session for {string} should belong to the course {string}") do |title, course_name|
+  session = Session.where(question_set: QuestionSet.find_by!(title: title)).order(:created_at).last
+  expect(session.course).to eq(Course.find_by!(name: course_name))
+end
+
+Then("the question set {string} should have no {string} button") do |title, label|
+  within("tr", text: title) { expect(page).to have_no_button(label) }
 end
 
 Then("no session should exist for {string}") do |title|

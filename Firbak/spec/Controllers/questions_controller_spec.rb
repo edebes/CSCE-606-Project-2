@@ -59,6 +59,13 @@ RSpec.describe QuestionsController, type: :controller do
       expect(question.reload.body).to eq("What is 3 * 2?")
       expect(response).to redirect_to(question_sets_path)
     end
+
+    it "does not let another instructor delete a question" do
+      log_in(ben)
+
+      expect { delete :destroy, params: { id: question.id } }.not_to change(Question, :count)
+      expect(response).to redirect_to(question_sets_path)
+    end
   end
 
   context "as the set's owner" do
@@ -116,6 +123,35 @@ RSpec.describe QuestionsController, type: :controller do
       expect(question.reload.body).to eq("What is 3 * 2?")
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("Body can&#39;t be blank")
+    end
+
+    it "shows the form again, with four answer rows, when no answer is marked correct" do
+      params = new_question_params.deep_merge(choices_attributes: { "0" => { correct: "0" } })
+
+      expect { post :create, params: { question_set_id: question_set.id, question: params } }
+        .not_to change(Question, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Each question must have a correct answer")
+      expect(response.body.scan(/question\[choices_attributes\]\[\d\]\[body\]/).size).to eq(4)
+    end
+
+    it "does not save an edit that leaves no answer marked correct" do
+      right = question.correct_choice
+      patch :update, params: { id: question.id,
+                               question: { choices_attributes: { "0" => { id: right.id, body: right.body, correct: "0" } } } }
+
+      expect(right.reload.correct).to be(true)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Each question must have a correct answer")
+    end
+
+    it "deletes the question and returns to the set" do
+      expect { delete :destroy, params: { id: question.id } }.to change(Question, :count).by(-1)
+
+      expect(Choice.where(question_id: question.id)).to be_empty
+      expect(response).to redirect_to(edit_question_set_path(question_set))
+      expect(flash[:notice]).to eq("Question deleted.")
     end
   end
 end

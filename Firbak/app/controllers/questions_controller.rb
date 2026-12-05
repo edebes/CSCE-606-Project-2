@@ -1,7 +1,7 @@
 class QuestionsController < ApplicationController
   before_action :require_login, :require_instructor
   before_action :set_question_set, only: [:new, :create]
-  before_action :set_question, only: [:edit, :update]
+  before_action :set_question, only: [:edit, :update, :destroy]
   before_action :require_owner
 
   def new
@@ -13,9 +13,10 @@ class QuestionsController < ApplicationController
     @question = @question_set.questions.build(question_params)
     @question.number = @question_set.questions.maximum(:number).to_i + 1
     
-    if @question.save
+    if valid_question? && @question.save
       redirect_to edit_question_set_path(@question_set), notice: "Question created."
     else
+      (4 - @question.choices.size).times { @question.choices.build }
       render :new, status: :unprocessable_content
     end
   end
@@ -24,11 +25,19 @@ class QuestionsController < ApplicationController
   end
 
   def update
-    if @question.update(question_params)
+    @question.assign_attributes(question_params)
+
+    if valid_question? && @question.save
       redirect_to edit_question_set_path(@question.question_set), notice: "Question updated."
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  def destroy
+    question_set = @question.question_set
+    @question.destroy
+    redirect_to edit_question_set_path(question_set), notice: "Question deleted."
   end
 
   private
@@ -52,4 +61,12 @@ class QuestionsController < ApplicationController
     redirect_to question_sets_path, alert: "You are not authorized to do that"
   end
 
+  def valid_question?
+    valid = @question.valid?
+    unless @question.choices.reject(&:marked_for_destruction?).any?(&:correct)
+      @question.errors.add(:base, "Each question must have a correct answer")
+      valid = false
+    end
+    valid
+  end
 end

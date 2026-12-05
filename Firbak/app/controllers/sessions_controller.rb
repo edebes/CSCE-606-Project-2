@@ -35,11 +35,16 @@ class SessionsController < ApplicationController
       return
     end
 
-    if live_session.join(current_user, code) == :ok
-      redirect_to session_path(live_session), notice: "Joined session"
-    else
+    if live_session.ended?
       flash.now[:alert] = "Session has ended"
-      render :new_join, status: :unprocessable_entity
+      render :new_join, status: :unprocessable_content
+    elsif !live_session.course&.member?(current_user)
+      # Only members of the session's course may join it.
+      flash.now[:alert] = "You must be in this session's course to join it"
+      render :new_join, status: :unprocessable_content
+    else
+      live_session.join(current_user, code)
+      redirect_to session_path(live_session), notice: "Joined session"
     end
   end
 
