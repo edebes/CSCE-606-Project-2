@@ -188,6 +188,22 @@ RSpec.describe QuestionSetsController, type: :controller do
       expect { delete :destroy, params: { id: howdy.id } }.not_to change(QuestionSet, :count)
       expect(flash[:alert]).to eq("You are not authorized to do that")
     end
+
+    it "does not delete a set while one of its sessions is live" do
+      Session.start(question_set_id: howdy.id, host: anne)
+      log_in(anne)
+
+      expect { delete :destroy, params: { id: howdy.id } }.not_to change(QuestionSet, :count)
+      expect(response).to redirect_to(question_sets_path)
+      expect(flash[:alert]).to eq("End this set's live session before deleting it")
+    end
+
+    it "deletes a set whose sessions have all ended" do
+      Session.start(question_set_id: howdy.id, host: anne).end
+      log_in(anne)
+
+      expect { delete :destroy, params: { id: howdy.id } }.to change(QuestionSet, :count).by(-1)
+    end
   end
 
   describe "POST #launch_session" do

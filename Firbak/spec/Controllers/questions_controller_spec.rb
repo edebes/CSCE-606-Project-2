@@ -153,5 +153,13 @@ RSpec.describe QuestionsController, type: :controller do
       expect(response).to redirect_to(edit_question_set_path(question_set))
       expect(flash[:notice]).to eq("Question deleted.")
     end
+
+    it "does not delete a question while its set has a live session" do
+      Session.start(question_set_id: question_set.id, host: anne)
+
+      expect { delete :destroy, params: { id: question.id } }.not_to change(Question, :count)
+      expect(response).to redirect_to(edit_question_set_path(question_set))
+      expect(flash[:alert]).to eq("End this set's live session before deleting its questions")
+    end
   end
 end

@@ -66,10 +66,15 @@ class QuestionSetsController < ApplicationController
   end
   
   def destroy
+    if @question_set.live_session?
+      redirect_to question_sets_path, alert: "End this set's live session before deleting it"
+      return
+    end
+    
     @question_set.destroy
     redirect_to question_sets_path, notice: "Question set deleted"
   end
-  
+
   def launch_session
     unless current_user.can_manage_sets? && @question_set.owner == current_user
       flash[:alert] = "You are not authorized to do that"

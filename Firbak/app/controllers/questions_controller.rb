@@ -36,7 +36,15 @@ class QuestionsController < ApplicationController
 
   def destroy
     question_set = @question.question_set
+    if question_set.live_session?
+      redirect_to edit_question_set_path(question_set), alert: "End this set's live session before deleting its questions"
+      return
+    end
+    
     @question.destroy
+    question_set.questions.order(:number).each.with_index(1) do |question, n|
+      question.update_column(:number, n) unless question.number == n
+    end
     redirect_to edit_question_set_path(question_set), notice: "Question deleted."
   end
 

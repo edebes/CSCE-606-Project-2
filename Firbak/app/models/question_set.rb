@@ -9,6 +9,10 @@ class QuestionSet < ActiveRecord::Base
   belongs_to :owner, class_name: 'User'
   accepts_nested_attributes_for :questions, reject_if: ->(a) { a[:body].blank? }
 
+  def live_session?
+    sessions.where(status: "active").exists?
+  end
+  
   def add_question(question)
     questions.create(question)
   end

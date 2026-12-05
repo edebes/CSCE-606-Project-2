@@ -24,6 +24,7 @@ Background: two instructors, a student, and four question sets
   | id | number | body              | question_set_id |
   | 1  | 1      | What is 3 * 2?    | 1               |
   | 2  | 1      | What is a newton? | 2               |
+  | 3  | 1      | What is 2 + 2?    | 4               |
 
   Given the following choices exist:
   | id | question_id | body        | correct | feedback      |
@@ -31,7 +32,7 @@ Background: two instructors, a student, and four question sets
   | 2  | 1           | 6           | true    |               |
   | 3  | 2           | A force     | true    |               |
   | 4  | 2           | An energy   | false   | Check units   |
-  | 5  | 2           | 4           | true    |               |
+  | 5  | 3           | 4           | true    |               |
 
   Given the following course exists:
   | name     | code   | owner_email    |

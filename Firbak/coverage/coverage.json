@@ -9,9 +9,9 @@
       "RSpec"
     ],
     "project_name": "Firbak",
-    "timestamp": "2026-12-05T13:38:45.271-06:00",
+    "timestamp": "2026-12-05T14:28:41.940-06:00",
     "root": "/home/eric_debes/CSCE 606/CSCE-606-Project-2/Firbak",
-    "commit": "dbe0a831c29c2310a7e5953c03c6510a7b9d1554",
+    "commit": "006205f39aea1fc4bbe6c28f0d145aefca7ff08b",
     "primary_coverage": "line",
     "line_coverage": true,
     "branch_coverage": false,
@@ -19,12 +19,12 @@
   },
   "total": {
     "lines": {
-      "covered": 556,
-      "missed": 9,
-      "omitted": 492,
-      "total": 565,
-      "percent": 98.40707964601769,
-      "strength": 36.256637168141594
+      "covered": 569,
+      "missed": 7,
+      "omitted": 499,
+      "total": 576,
+      "percent": 98.78472222222223,
+      "strength": 36.880208333333336
     }
   },
   "coverage": {
@@ -73,22 +73,22 @@
         2,
         null,
         2,
-        3213,
+        3366,
         null,
         null,
         2,
-        1028,
+        1071,
         null,
         null,
         2,
-        539,
+        564,
         null,
         7,
         7,
         null,
         null,
         2,
-        75,
+        91,
         null,
         10,
         10,
@@ -460,6 +460,7 @@
         "  def create",
         "    user = User.find_by(email: params[:email].to_s.strip)",
         "    if user&.authenticate(params[:password].to_s)",
+        "      reset_session",
         "      session[:user_id] = user.id",
         "      if user.can_manage_sets?",
         "        redirect_to question_sets_path, notice: \"Logged in\"",
@@ -485,11 +486,12 @@
         null,
         null,
         2,
+        130,
+        130,
         127,
         127,
-        124,
-        124,
-        56,
+        127,
+        59,
         null,
         68,
         null,
@@ -507,10 +509,10 @@
         null
       ],
       "lines_covered_percent": 100.0,
-      "covered_lines": 15,
+      "covered_lines": 16,
       "missed_lines": 0,
       "omitted_lines": 10,
-      "total_lines": 15
+      "total_lines": 16
     },
     "app/controllers/question_sets_controller.rb": {
       "source": [
@@ -582,10 +584,15 @@
         "  end",
         "  ",
         "  def destroy",
+        "    if @question_set.live_session?",
+        "      redirect_to question_sets_path, alert: \"End this set's live session before deleting it\"",
+        "      return",
+        "    end",
+        "    ",
         "    @question_set.destroy",
         "    redirect_to question_sets_path, notice: \"Question set deleted\"",
         "  end",
-        "  ",
+        "",
         "  def launch_session",
         "    unless current_user.can_manage_sets? && @question_set.owner == current_user",
         "      flash[:alert] = \"You are not authorized to do that\"",
@@ -663,16 +670,16 @@
         null,
         null,
         2,
-        69,
-        68,
+        78,
+        77,
         null,
         1,
         null,
-        69,
+        78,
         null,
         null,
         2,
-        12,
+        17,
         null,
         null,
         null,
@@ -707,8 +714,13 @@
         null,
         null,
         2,
+        6,
         2,
         2,
+        null,
+        null,
+        4,
+        4,
         null,
         null,
         2,
@@ -718,14 +730,14 @@
         null,
         null,
         9,
-        3,
-        3,
+        2,
+        2,
         null,
         null,
         null,
-        6,
-        1,
-        1,
+        7,
+        2,
+        2,
         null,
         null,
         5,
@@ -741,12 +753,12 @@
         2,
         null,
         2,
-        33,
+        42,
         null,
         null,
         null,
         2,
-        22,
+        31,
         null,
         3,
         null,
@@ -764,10 +776,10 @@
         null
       ],
       "lines_covered_percent": 100.0,
-      "covered_lines": 69,
+      "covered_lines": 72,
       "missed_lines": 0,
-      "omitted_lines": 54,
-      "total_lines": 69
+      "omitted_lines": 56,
+      "total_lines": 72
     },
     "app/controllers/questions_controller.rb": {
       "source": [
@@ -809,7 +821,15 @@
         "",
         "  def destroy",
         "    question_set = @question.question_set",
+        "    if question_set.live_session?",
+        "      redirect_to edit_question_set_path(question_set), alert: \"End this set's live session before deleting its questions\"",
+        "      return",
+        "    end",
+        "    ",
         "    @question.destroy",
+        "    question_set.questions.order(:number).each.with_index(1) do |question, n|",
+        "      question.update_column(:number, n) unless question.number == n",
+        "    end",
         "    redirect_to edit_question_set_path(question_set), notice: \"Question deleted.\"",
         "  end",
         "",
@@ -852,16 +872,16 @@
         2,
         null,
         2,
-        5,
-        25,
+        6,
+        30,
         null,
         null,
         2,
-        7,
-        7,
+        8,
+        8,
         null,
-        7,
-        4,
+        8,
+        5,
         null,
         11,
         3,
@@ -882,47 +902,55 @@
         null,
         null,
         2,
+        4,
+        4,
+        2,
+        2,
+        null,
+        null,
+        2,
+        2,
         0,
-        0,
-        0,
-        null,
-        null,
-        2,
-        null,
-        2,
-        7,
-        null,
-        null,
-        2,
-        11,
-        null,
-        null,
-        2,
-        13,
-        null,
-        null,
-        2,
-        20,
-        20,
         null,
         2,
         null,
         null,
         2,
-        11,
-        11,
+        null,
+        2,
+        12,
+        null,
+        null,
+        2,
+        12,
+        null,
+        null,
+        2,
+        15,
+        null,
+        null,
+        2,
+        27,
+        27,
+        null,
+        3,
+        null,
+        null,
+        2,
+        12,
+        12,
         5,
         5,
         null,
-        11,
+        12,
         null,
         null
       ],
-      "lines_covered_percent": 92.85714285714286,
-      "covered_lines": 39,
-      "missed_lines": 3,
-      "omitted_lines": 30,
-      "total_lines": 42
+      "lines_covered_percent": 97.87234042553192,
+      "covered_lines": 46,
+      "missed_lines": 1,
+      "omitted_lines": 33,
+      "total_lines": 47
     },
     "app/controllers/registrations_controller.rb": {
       "source": [
@@ -1538,7 +1566,7 @@
         96,
         null,
         null,
-        447,
+        456,
         null,
         2,
         null,
@@ -1548,17 +1576,17 @@
         null,
         null,
         2,
-        132,
-        132,
-        132,
-        132,
-        132,
+        135,
+        135,
+        135,
+        135,
+        135,
         null,
         null,
         2,
-        133,
-        931,
-        133,
+        136,
+        952,
+        136,
         null,
         null,
         null,
@@ -1570,9 +1598,9 @@
         null,
         null,
         2,
-        238,
-        238,
-        238,
+        244,
+        244,
+        244,
         null,
         null,
         2,
@@ -1612,11 +1640,11 @@
         2,
         null,
         2,
-        152,
+        155,
         null,
         null,
         2,
-        152,
+        155,
         null,
         1,
         null,
@@ -1732,10 +1760,10 @@
         2,
         2,
         2,
-        28,
+        32,
         null,
         2,
-        40,
+        42,
         null,
         null,
         2,
@@ -1766,6 +1794,10 @@
         "  belongs_to :owner, class_name: 'User'",
         "  accepts_nested_attributes_for :questions, reject_if: ->(a) { a[:body].blank? }",
         "",
+        "  def live_session?",
+        "    sessions.where(status: \"active\").exists?",
+        "  end",
+        "  ",
         "  def add_question(question)",
         "    questions.create(question)",
         "  end",
@@ -1788,6 +1820,10 @@
         2,
         null,
         2,
+        13,
+        null,
+        null,
+        2,
         3,
         null,
         null,
@@ -1797,10 +1833,10 @@
         null
       ],
       "lines_covered_percent": 100.0,
-      "covered_lines": 12,
+      "covered_lines": 14,
       "missed_lines": 0,
-      "omitted_lines": 7,
-      "total_lines": 12
+      "omitted_lines": 9,
+      "total_lines": 14
     },
     "app/models/response.rb": {
       "source": [
@@ -2068,7 +2104,7 @@
         2,
         null,
         2,
-        17,
+        21,
         null,
         null,
         null,
@@ -2079,9 +2115,9 @@
         null,
         null,
         2,
-        26,
-        26,
-        26,
+        30,
+        30,
+        30,
         null,
         null,
         null,
@@ -2090,15 +2126,15 @@
         null,
         null,
         2,
-        507,
+        509,
         null,
         null,
         null,
         2,
-        49,
+        51,
         null,
-        48,
-        48,
+        50,
+        50,
         null,
         null,
         null,
@@ -2133,7 +2169,7 @@
         null,
         null,
         2,
-        180,
+        182,
         null,
         null,
         null,
@@ -2161,14 +2197,14 @@
         null,
         null,
         2,
-        263,
+        265,
         null,
         null,
         2,
-        84,
+        86,
         45,
         null,
-        39,
+        41,
         null,
         null,
         null,
@@ -2201,12 +2237,12 @@
         null,
         2,
         null,
-        48,
+        50,
         29,
         null,
-        48,
+        50,
         null,
-        48,
+        50,
         66,
         66,
         null,
@@ -2227,11 +2263,11 @@
         null,
         null,
         null,
-        114,
+        116,
         20,
         null,
         null,
-        48,
+        50,
         null,
         null,
         20,
@@ -2239,7 +2275,7 @@
         null,
         null,
         2,
-        97,
+        100,
         null,
         1,
         null,
@@ -2343,7 +2379,7 @@
         null,
         null,
         null,
-        2884,
+        2927,
         null,
         2,
         2,
@@ -2362,15 +2398,15 @@
         null,
         null,
         2,
-        798,
+        857,
         null,
         null,
         2,
-        173,
+        176,
         null,
         null,
         2,
-        89,
+        103,
         null,
         null,
         2,
@@ -2399,12 +2435,12 @@
   "groups": {
     "Controllers": {
       "lines": {
-        "covered": 312,
-        "missed": 5,
-        "omitted": 259,
-        "total": 317,
-        "percent": 98.42271293375394,
-        "strength": 25.55205047318612
+        "covered": 323,
+        "missed": 3,
+        "omitted": 264,
+        "total": 326,
+        "percent": 99.079754601227,
+        "strength": 26.374233128834355
       },
       "files": [
         "app/controllers/application_controller.rb",
@@ -2460,12 +2496,12 @@
     },
     "Models": {
       "lines": {
-        "covered": 240,
+        "covered": 242,
         "missed": 0,
-        "omitted": 222,
-        "total": 240,
+        "omitted": 224,
+        "total": 242,
         "percent": 100.0,
-        "strength": 51.170833333333334
+        "strength": 51.82231404958678
       },
       "files": [
         "app/models/application_record.rb",
@@ -3444,15 +3480,111 @@
       }
     },
     {
-      "created_at": "2026-12-05T19:38:45Z",
+      "created_at": "2026-12-05T20:02:53Z",
       "branch": "feature/code-cleanup-83",
-      "commit": "dbe0a831c29c2310a7e5953c03c6510a7b9d1554",
+      "commit": "006205f39aea1fc4bbe6c28f0d145aefca7ff08b",
       "totals": {
-        "line": 98.4
+        "line": 98.58
       },
       "groups": {
         "Controllers": {
-          "line": 98.42
+          "line": 99.36
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 99.16
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 96.49
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T20:03:13Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "006205f39aea1fc4bbe6c28f0d145aefca7ff08b",
+      "totals": {
+        "line": 98.93
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.36
         },
         "Helpers": {
           "line": 100.0
@@ -3484,7 +3616,199 @@
           "line": 100.0
         },
         "app/controllers/questions_controller.rb": {
-          "line": 92.85
+          "line": 100.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 100.0
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T20:28:25Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "006205f39aea1fc4bbe6c28f0d145aefca7ff08b",
+      "totals": {
+        "line": 98.43
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.07
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 99.17
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 97.87
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 96.49
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T20:28:41Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "006205f39aea1fc4bbe6c28f0d145aefca7ff08b",
+      "totals": {
+        "line": 98.78
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.07
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 100.0
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 97.87
         },
         "app/controllers/registrations_controller.rb": {
           "line": 100.0

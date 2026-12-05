@@ -62,6 +62,34 @@ Scenario: delete a question from a set
   Then I should see "Question deleted."
   And  I should not see "What is 3 * 2?"
 
+Scenario: cannot delete a question set while it has a live session
+  Given the following session exists:
+  | id | question_set_id | host_id | code | status |
+  | 1  | 1               | 1       | 1234 | active |
+  When I delete the question set "Howdy"
+  Then I should see "End this set's live session before deleting it"
+  And  the question set "Howdy" should be listed
+
+Scenario: cannot delete a question while its set has a live session
+  When I add the question "What is 3 * 2?" to the question set "Howdy" with choices:
+  | body | correct | feedback |
+  | 5    | false   | Nope     |
+  | 6    | true    |          |
+  And  the following session exists:
+  | id | question_set_id | host_id | code | status |
+  | 1  | 1               | 1       | 1234 | active |
+  And  I delete the question "What is 3 * 2?"
+  Then I should see "End this set's live session before deleting its questions"
+  And  I should see "What is 3 * 2?"
+
+Scenario: a question set can be deleted once its session has ended
+  Given the following session exists:
+  | id | question_set_id | host_id | code | status |
+  | 1  | 1               | 1       | 1234 | ended  |
+  When I delete the question set "Howdy"
+  Then I should see "Question set deleted"
+  And  the question set "Howdy" should not be listed
+
 Scenario: cannot save a question with no correct answer
   When I add the question "What is 3 * 2?" to the question set "Howdy" with choices:
   | body | correct | feedback |

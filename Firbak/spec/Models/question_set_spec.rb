@@ -11,6 +11,20 @@ RSpec.describe QuestionSet, type: :model do
   it { is_expected.to have_many(:sessions).dependent(:destroy) }
   it { is_expected.to have_and_belong_to_many(:courses) }
 
+  describe "#live_session?" do
+    it "is false with no sessions" do
+      expect(question_set.live_session?).to be(false)
+    end
+
+    it "is true while a session is active and false once it ends" do
+      live = Session.start(question_set_id: question_set.id, host: owner)
+      expect(question_set.live_session?).to be(true)
+
+      live.end
+      expect(question_set.live_session?).to be(false)
+    end
+  end
+  
   it "adds a question" do
     question = question_set.add_question(number: 1, body: "What is 3 * 2?")
 

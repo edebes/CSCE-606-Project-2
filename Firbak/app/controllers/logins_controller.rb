@@ -5,6 +5,7 @@ class LoginsController < ApplicationController
   def create
     user = User.find_by(email: params[:email].to_s.strip)
     if user&.authenticate(params[:password].to_s)
+      reset_session
       session[:user_id] = user.id
       if user.can_manage_sets?
         redirect_to question_sets_path, notice: "Logged in"
