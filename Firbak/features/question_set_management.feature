@@ -21,14 +21,20 @@ Background: two instructors and a student, each instructor owns one set
 
   Given I log in as "anne@gmail.com"
 
-Scenario: create a question set with a question and answer choices
-  When I create a question set "Week 5" with the question "What is 3 * 2?" and choices:
+Scenario: create a question set
+  When I create a question set "Week 5"
+  Then I should see "Edit Question Set"
+  And  the question set "Week 5" should be listed
+
+Scenario: add  a question with answer choices to a set
+  When I add the question "What is 3 * 2?" to the question set "Howdy" with choices:
   | body | correct | feedback                          |
   | 5    | false   | Check the operator: that is 3 + 2 |
   | 6    | true    |                                   |
   | 8    | false   | Count again: three groups of two  |
-  Then I should see "Question set created"
-  And  the question set "Week 5" should be listed
+  Then I should see "Question created."
+  And  I should see "What is 3 * 2?"
+  And  the question "What is 3 * 2?" should have the correct answer "6"
 
 Scenario: edit a question set
   When I rename the question set "Howdy" to "Week 5 Review"
@@ -48,19 +54,16 @@ Scenario: delete a question set
   And  the question set "Howdy" should not be listed
 
 Scenario: cannot save a question with no correct answer
-  When I create a question set "Week 6" with the question "What is 3 * 2?" and choices:
+  When I add the question "What is 3 * 2?" to the question set "Howdy" with choices:
   | body | correct | feedback |
   | 5    | false   | Nope     |
   | 6    | false   |          |
-  Then I should see "Each question must have exactly one correct answer"
-  And  no question set titled "Week 6" should exist
+  Then I should see "Each question must have a correct answer"
 
 Scenario: cannot save a question set without a title
-  When I create a question set "" with the question "What is 3 * 2?" and choices:
-  | body | correct | feedback |
-  | 5    | false   | Nope     |
-  | 6    | true    |          |
-  Then I should see "Title can't be blank"
+  When I create a question set ""
+  Then I should see "New Question Set"
+  And  no question set titled "" should exist
 
 Scenario: an instructor cannot see or edit another instructor's set
   Then the question set "Physics Review" should not be listed

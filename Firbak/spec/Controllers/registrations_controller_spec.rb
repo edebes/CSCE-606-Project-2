@@ -7,6 +7,20 @@ RSpec.describe RegistrationsController, type: :controller do
       password: "password123", password_confirmation: "password123" }
   end
 
+  it "shows the sign-up form" do
+    get :new
+    expect(response).to have_http_status(:ok)
+  end
+
+  it "sends a user who is already logged in to the home page" do
+    user = User.create!(name: "Anne", email: "anne.registered@tamu.edu", role: "instructor")
+    session[:user_id] = user.id
+    get :new
+
+    expect(response).to redirect_to(root_path)
+    expect(flash[:notice]).to eq("You are already logged in.")
+  end
+
   it "creates a student account and logs the user in" do
     expect { post :create, params: { user: valid_params } }.to change(User, :count).by(1)
 
