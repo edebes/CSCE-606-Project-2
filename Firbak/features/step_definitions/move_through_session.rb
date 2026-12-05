@@ -13,7 +13,7 @@
 #     from feedbacks_steps.rb
 #
 # What the app must provide:
-#   - session page must show current question description and 
+#   - session page must show current question description and
 #     choices for each user
 #   - session page must show participant table for host
 #   - session page has a "Leave session" button

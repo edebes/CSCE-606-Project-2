@@ -1,7 +1,8 @@
 class QuestionSetsController < ApplicationController
   before_action :require_login
-  before_action :set_question_set, only: [:edit, :update, :launch_session]
-  before_action :require_owner, only: [:edit, :update]
+  before_action :require_instructor, only: [ :new, :create, :edit, :update, :destroy, :launch_session ]
+  before_action :set_question_set, only: [ :edit, :update, :destroy, :launch_session ]
+  before_action :require_owner, only: [ :edit, :update, :destroy ]
 
   def new
     @question_set = QuestionSet.new
@@ -23,12 +24,12 @@ class QuestionSetsController < ApplicationController
   def index
     @question_sets = if current_user.can_manage_sets?
                        QuestionSet.where(owner: current_user).includes(:courses).order(:title)
-                     else
+    else
                        QuestionSet.none
-                     end
+    end
     @taught_course_ids = current_user.taught_courses.pluck(:id)
   end
-  
+
   def edit
     @taught_courses = current_user.taught_courses.order(:name)
   end
@@ -60,10 +61,20 @@ class QuestionSetsController < ApplicationController
       redirect_to question_sets_path, notice: "Question set updated"
     else
       @taught_courses = current_user.taught_courses.order(:name)
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
-  
+
+  def destroy
+    if @question_set.live_session?
+      redirect_to question_sets_path, alert: "End this set's live session before deleting it"
+      return
+    end
+
+    @question_set.destroy
+    redirect_to question_sets_path, notice: "Question set deleted"
+  end
+
   def launch_session
     unless current_user.can_manage_sets? && @question_set.owner == current_user
       flash[:alert] = "You are not authorized to do that"
@@ -75,13 +86,16 @@ class QuestionSetsController < ApplicationController
       redirect_to question_sets_path and return
     end
 
-    course = nil
-    if params[:course_id].present?
-      course = current_user.taught_courses.find_by(id: params[:course_id])
-      unless course && @question_set.courses.include?(course)
-        flash[:alert] = "That question set isn't part of that course"
-        redirect_to question_sets_path and return
-      end
+    # Checks if question set is part of a course so only course members can join
+    if params[:course_id].blank?
+      flash[:alert] = "Choose a course before starting a session"
+      redirect_to question_sets_path and return
+    end
+
+    course = current_user.taught_courses.find_by(id: params[:course_id])
+    unless course && @question_set.courses.include?(course)
+      flash[:alert] = "That question set isn't part of that course"
+      redirect_to question_sets_path and return
     end
 
     live_session = Session.start(question_set_id: @question_set.id, host: current_user, course: course)
@@ -111,4 +125,3 @@ class QuestionSetsController < ApplicationController
     permitted.merge(course_ids: chosen + others)
   end
 end
-

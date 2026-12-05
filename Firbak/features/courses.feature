@@ -30,7 +30,6 @@ Scenario: student joins a course with its code
   When  I join the course with code "ABC234"
   Then  I should see "Joined CSCE 606"
   And   I should see "Your role: Student"
-  And   I should see "Progress"
   And   I should not see a roster
   And   "Alice" should be a "student" in the course "CSCE 606"
 

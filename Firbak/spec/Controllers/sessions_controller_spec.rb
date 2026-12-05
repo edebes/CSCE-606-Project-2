@@ -20,7 +20,7 @@ RSpec.describe SessionsController, type: :controller do
        create_user!(name: "Anne Host", email: "anne.session@tamu.edu", role: "instructor")
   end
 
-  let!(:other_instructor) do 
+  let!(:other_instructor) do
     User.find_by(email: "ian.session@tamu.edu") ||
       create_user!(name: "Ian Other", email: "ian.session@tamu.edu", role: "instructor")
   end
@@ -270,6 +270,15 @@ RSpec.describe SessionsController, type: :controller do
   end
 
   describe "POST #join" do
+    # Only members of the session's course may join.
+    before do
+      course = Course.create_for(host, name: "CSCE 606")
+      course.add_member(student, "student")
+      course.add_member(ta, "ta")
+      course.question_sets << question_set
+      live_session.update!(course: course)
+    end
+
     it "adds a student with the correct code and redirects to the session" do
       log_in(student)
       post :join, params: { session_code: "7876" }
@@ -319,6 +328,24 @@ RSpec.describe SessionsController, type: :controller do
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(flash[:alert]).to eq("Session has ended")
+      expect(live_session.participants.reload).not_to include(student)
+    end
+
+    it "rejects someone who is not in the session's course" do
+      log_in(outsider)
+      post :join, params: { session_code: "7876" }
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(flash[:alert]).to eq("You must be in this session's course to join it")
+      expect(live_session.participants.reload).not_to include(outsider)
+    end
+
+    it "rejects everyone from a session that has no course" do
+      live_session.update!(course: nil)
+      log_in(student)
+      post :join, params: { session_code: "7876" }
+
+      expect(flash[:alert]).to eq("You must be in this session's course to join it")
       expect(live_session.participants.reload).not_to include(student)
     end
   end

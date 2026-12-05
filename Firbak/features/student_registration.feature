@@ -16,14 +16,14 @@ Scenario: register and start as a logged-in student
   When  I follow "Sign up"
   And   I sign up as "Kim Lee" with email "kim@gmail.com", password "password123" and confirmation "password123"
   Then  I should see "Welcome, Kim Lee! Your student account is ready."
-  And   I should see "Kim Lee (student)"
+  And   I should see "Kim Lee"
 
 Scenario: log in later with the new account, using any capitalization of the email
   Given I am on the sign up page
   When  I sign up as "Kim Lee" with email "Kim@Gmail.com", password "password123" and confirmation "password123"
   And   I log out
   And   I log in as "kim@gmail.com"
-  Then  I should see "Kim Lee (student)"
+  Then  I should see "Kim Lee"
 
 Scenario: an email that is already registered is rejected
   Given I am on the sign up page

@@ -6,7 +6,7 @@ class CreateSessionParticipants < ActiveRecord::Migration[8.1]
       t.integer :user_id, null: false
     end
 
-    add_index :session_participants, [:session_id, :user_id], unique: true
+    add_index :session_participants, [ :session_id, :user_id ], unique: true
     add_index :session_participants, :user_id
   end
 end

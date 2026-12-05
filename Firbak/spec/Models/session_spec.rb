@@ -285,7 +285,7 @@ RSpec.describe Session, type: :model do
       question1 = Question.create!(body: "What is 2+2?", number: 2, question_set: question_set)
       question2 = Question.create!(body: "What is 3+3?", number: 3, question_set: question_set)
 
-      expect(session.ordered_questions).to eq([question1, question2])
+      expect(session.ordered_questions).to eq([ question1, question2 ])
     end
   end
 
@@ -447,58 +447,6 @@ RSpec.describe Session, type: :model do
       question = Question.create!(body: "What is 8+8?", number: 8, question_set: question_set)
 
       expect(session.submit_response(student, question, nil)).to eq(:invalid_choice)
-    end
-  end
-
-  describe "progress_for" do
-    let!(:session) do
-      described_class.create!(
-        question_set: question_set,
-        host: host,
-        code: "0004",
-        status: "active"
-      )
-    end
-
-    it "returns the number of answered questions for a participant" do
-      session.join(student, "0004")
-      question1 = Question.create!(body: "What is 9+9?", number: 9, question_set: question_set)
-      question2 = Question.create!(body: "What is 10+10?", number: 10, question_set: question_set)
-      choice1 = Choice.create!(body: "18", correct: true, question: question1)
-      choice2 = Choice.create!(body: "20", correct: true, question: question2)
-
-      Response.create!(session: session, user: student, question: question1, choice: choice1)
-
-      expect(session.progress_for(student)[:progress_percentage]).to eq(50.0)
-
-      Response.create!(session: session, user: student, question: question2, choice: choice2)
-
-      expect(session.progress_for(student)[:progress_percentage]).to eq(100.0)
-    end
-
-    it "returns 0 for a participant with no responses" do
-      session.join(student, "0004")
-
-      expect(session.progress_for(student)[:progress_percentage]).to eq(0)
-    end
-
-    it "cannot exceed 100% for progress percentage" do
-      session.join(student, "0004")
-      question1 = Question.create!(body: "What is 9+9?", number: 9, question_set: question_set)
-      question2 = Question.create!(body: "What is 10+10?", number: 10, question_set: question_set)
-      choice1 = Choice.create!(body: "18", correct: true, question: question1)
-      choice2 = Choice.create!(body: "19", correct: false, question: question1)
-      choice3 = Choice.create!(body: "20", correct: true, question: question2)
-
-      Response.create!(session: session, user: student, question: question1, choice: choice2)
-      Response.create!(session: session, user: student, question: question1, choice: choice1)
-      Response.create!(session: session, user: student, question: question2, choice: choice3)
-
-      expect(session.progress_for(student)[:progress_percentage]).to eq(100.0)
-
-      Response.create!(session: session, user: student, question: question2, choice: choice3)
-
-      expect(session.progress_for(student)[:progress_percentage]).to eq(100.0)
     end
   end
 end

@@ -66,6 +66,14 @@ Scenario: cannot join a session that has ended
   Then  I should see "Session has ended"
   And   "Alice" should not be a participant of session "1234"
 
+Scenario: cannot join a session for a course you are not in
+  Given "Bob" is not in the course for the session "1234"
+  And   I log in as "bob@gmail.com"
+  When  I join the session with code "1234"
+  Then  I should see "You must be in this session's course to join it"
+  And   I should not be in a live session
+  And   "Bob" should not be a participant of session "1234"
+
 Scenario: blank code shows a clear error
   Given I log in as "bob@gmail.com"
   When  I join the session with code ""
