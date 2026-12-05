@@ -24,7 +24,7 @@ class FeedbacksController < ApplicationController
   def send_feedback
     #session = Session.find(feedback_params[:session_id])
 
-    question = @session.question_set.questions.find_by!(
+    @question = @session.question_set.questions.find_by!(
       number: post_feedback_params[:question]
     )
 
@@ -32,7 +32,7 @@ class FeedbacksController < ApplicationController
       session: @session, 
       to_user: @recipient, 
       from_user: current_user, 
-      question: question,
+      question: @question,
       content: post_feedback_params[:content]
     )
 
@@ -40,7 +40,7 @@ class FeedbacksController < ApplicationController
       if @feedback.save
         format.html { redirect_to session_path(@feedback.session), notice: "Feedback was sent successfully" }
       else
-        format.html { render :new, status: :unprocessable_entity}
+        format.html { render :new, status: :unprocessable_content}
       end
     end
   end

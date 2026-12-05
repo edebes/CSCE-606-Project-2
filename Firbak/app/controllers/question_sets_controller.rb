@@ -1,5 +1,6 @@
 class QuestionSetsController < ApplicationController
   before_action :require_login
+  before_action :require_instructor, only: [:new, :create, :edit, :update, :launch_session]
   before_action :set_question_set, only: [:edit, :update, :launch_session]
   before_action :require_owner, only: [:edit, :update]
 
@@ -60,7 +61,7 @@ class QuestionSetsController < ApplicationController
       redirect_to question_sets_path, notice: "Question set updated"
     else
       @taught_courses = current_user.taught_courses.order(:name)
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
   

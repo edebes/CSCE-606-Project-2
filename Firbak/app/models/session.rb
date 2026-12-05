@@ -9,6 +9,7 @@ class Session < ApplicationRecord
                           join_table: "session_participants",
                           association_foreign_key: "user_id"
   has_many :responses, dependent: :destroy
+  has_many :feedbacks, dependent: :destroy
 
   validates :question_set_id, presence: true
   validates :host_id, presence: true

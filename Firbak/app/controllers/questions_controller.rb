@@ -1,7 +1,8 @@
 class QuestionsController < ApplicationController
+  before_action :require_login, :require_instructor
   before_action :set_question_set, only: [:new, :create]
   before_action :set_question, only: [:edit, :update]
-  before_action :require_login, :require_instructor
+  before_action :require_owner
 
   def new
     @question = @question_set.questions.build
@@ -42,6 +43,13 @@ class QuestionsController < ApplicationController
 
   def set_question_set
     @question_set = QuestionSet.find(params[:question_set_id])
+  end
+
+  def require_owner
+    owner = (@question_set || @question.question_set).owner
+    return if owner == current_user
+
+    redirect_to question_sets_path, alert: "You are not authorized to do that"
   end
 
 end
