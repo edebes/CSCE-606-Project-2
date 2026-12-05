@@ -31,21 +31,14 @@ class SessionsController < ApplicationController
 
     if live_session.nil?
       flash.now[:alert] = "Invalid session code"
-      render :new_join, status: :unprocessable_entity
+      render :new_join, status: :unprocessable_content
       return
     end
 
-    case live_session.join(current_user, code)
-    when :ok
+    if live_session.join(current_user, code) == :ok
       redirect_to session_path(live_session), notice: "Joined session"
-    when :invalid_code
-      flash.now[:alert] = "Invalid session code"
-      render :new_join, status: :unprocessable_entity
-    when :ended
-      flash.now[:alert] = "Session has ended"
-      render :new_join, status: :unprocessable_entity
     else
-      flash.now[:alert] = "Invalid session code"
+      flash.now[:alert] = "Session has ended"
       render :new_join, status: :unprocessable_entity
     end
   end
@@ -88,15 +81,6 @@ class SessionsController < ApplicationController
       redirect_to question_sets_path, notice: "Session ended."
     else
       redirect_to join_session_path, notice: "You have left the session."
-    end
-  end
-
-  private
-
-  def require_host
-    @session = Session.find(params[:id])
-    unless @session.host_id == current_user.id
-      redirect_to join_session_path, alert: "You are not authorized to perform this action."
     end
   end
 end

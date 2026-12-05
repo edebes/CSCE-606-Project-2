@@ -91,16 +91,6 @@ class Course < ApplicationRecord
 
     private
 
-    def membership_for(user)
-        return nil if user.nil?
-
-        if course_memberships.loaded?
-            course_memberships.to_a.find { |membership| membership.user_id == user.id }
-        else
-            course_memberships.find_by(user: user)
-        end
-    end
-
     def assign_code
         self.code = self.class.generate_unique_code if code.blank?
     end

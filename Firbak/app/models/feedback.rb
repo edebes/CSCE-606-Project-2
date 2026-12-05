@@ -9,8 +9,4 @@ class Feedback < ActiveRecord::Base
   validates :from_user, presence: true
   validates :question, presence: true
   validates :content, presence: true
-
-  def deliver
-    # Implement later when implementing JavaScript/WebSocket functionality
-  end
 end
