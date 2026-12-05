@@ -15,10 +15,10 @@ class SessionsController < ApplicationController
                              to_user: current_user,
                              question: @current_question
                            ).order(created_at: :desc, id: :desc).first
-                         end
+      end
     else
       redirect_to join_session_path, alert: "You are not a participant in this session."
-      return
+      nil
     end
   end
 

@@ -1,7 +1,7 @@
 class Feedback < ActiveRecord::Base
   belongs_to :session
-  belongs_to :to_user, class_name: 'User'
-  belongs_to :from_user, class_name: 'User'
+  belongs_to :to_user, class_name: "User"
+  belongs_to :from_user, class_name: "User"
   belongs_to :question
 
   validates :session, presence: true

@@ -1,6 +1,6 @@
 require "rails_helper"
 
-#Spec for Course
+# Spec for Course
 
 RSpec.describe Course, type: :model do
   let(:course)     { Course.create!(name: "CSCE 606", owner: instructor) }

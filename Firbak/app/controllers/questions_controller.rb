@@ -1,7 +1,7 @@
 class QuestionsController < ApplicationController
   before_action :require_login, :require_instructor
-  before_action :set_question_set, only: [:new, :create]
-  before_action :set_question, only: [:edit, :update, :destroy]
+  before_action :set_question_set, only: [ :new, :create ]
+  before_action :set_question, only: [ :edit, :update, :destroy ]
   before_action :require_owner
 
   def new
@@ -12,7 +12,7 @@ class QuestionsController < ApplicationController
   def create
     @question = @question_set.questions.build(question_params)
     @question.number = @question_set.questions.maximum(:number).to_i + 1
-    
+
     if valid_question? && @question.save
       redirect_to edit_question_set_path(@question_set), notice: "Question created."
     else
@@ -40,7 +40,7 @@ class QuestionsController < ApplicationController
       redirect_to edit_question_set_path(question_set), alert: "End this set's live session before deleting its questions"
       return
     end
-    
+
     @question.destroy
     question_set.questions.order(:number).each.with_index(1) do |question, n|
       question.update_column(:number, n) unless question.number == n
@@ -55,7 +55,7 @@ class QuestionsController < ApplicationController
   end
 
   def question_params
-    params.require(:question).permit(:body, choices_attributes: [:id, :body, :correct, :feedback])
+    params.require(:question).permit(:body, choices_attributes: [ :id, :body, :correct, :feedback ])
   end
 
   def set_question_set

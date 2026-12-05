@@ -17,7 +17,7 @@ class ResponsesController < ApplicationController
      @response = @session.submit_response(current_user, @question, @choice)
 
      case @response
-     # The result and feedback now stay on the page itself, so take the feedback out of the flash message to avoid showing it twice. 
+     # The result and feedback now stay on the page itself, so take the feedback out of the flash message to avoid showing it twice.
      when Response
        redirect_to session_path(@session)
      when :ended
@@ -36,4 +36,4 @@ class ResponsesController < ApplicationController
    def set_session
      @session = Session.find(params[:session_id])
    end
- end
+end

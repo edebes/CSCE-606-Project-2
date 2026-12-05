@@ -24,7 +24,7 @@ RSpec.describe ResponsesController, type: :controller do
        create_user!(name: "Anne Host", email: "anne.response@tamu.edu", role: "instructor")
   end
 
-  let!(:other_instructor) do 
+  let!(:other_instructor) do
     User.find_by(email: "ian.response@tamu.edu") ||
       create_user!(name: "Ian Other", email: "ian.response@tamu.edu", role: "instructor")
   end

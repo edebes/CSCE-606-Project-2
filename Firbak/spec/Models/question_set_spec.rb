@@ -24,7 +24,7 @@ RSpec.describe QuestionSet, type: :model do
       expect(question_set.live_session?).to be(false)
     end
   end
-  
+
   it "adds a question" do
     question = question_set.add_question(number: 1, body: "What is 3 * 2?")
 

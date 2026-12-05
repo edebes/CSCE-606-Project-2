@@ -20,7 +20,7 @@ RSpec.describe SessionsController, type: :controller do
        create_user!(name: "Anne Host", email: "anne.session@tamu.edu", role: "instructor")
   end
 
-  let!(:other_instructor) do 
+  let!(:other_instructor) do
     User.find_by(email: "ian.session@tamu.edu") ||
       create_user!(name: "Ian Other", email: "ian.session@tamu.edu", role: "instructor")
   end

@@ -7,11 +7,11 @@ Given('the following session exists:') do |table|
         question_set = QuestionSet.find(attrs['question_set_id'])
         course = if attrs['course_id'].present?
                    Course.find(attrs['course_id'])
-                 else
+        else
                    Course.create_for(host, name: "Course for session #{attrs['code']}").tap do |c|
                      User.where.not(id: host.id).find_each { |user| c.add_member(user, user.role) }
                    end
-                 end
+        end
         course.question_sets << question_set unless course.question_sets.include?(question_set)
 
         Session.create!(

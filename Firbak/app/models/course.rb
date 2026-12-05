@@ -1,4 +1,4 @@
-#Renamed to Course since Class might conflict as an object
+# Renamed to Course since Class might conflict as an object
 
 class Course < ApplicationRecord
     CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".chars.freeze
@@ -11,17 +11,17 @@ class Course < ApplicationRecord
     has_many :sessions, dependent: :nullify
     has_and_belongs_to_many :question_sets
 
-    has_many :instructors, -> {where(course_memberships: {role: "instructor"})},
+    has_many :instructors, -> { where(course_memberships: { role: "instructor" }) },
                 through: :course_memberships, source: :user
-    has_many :tas, -> { where(course_memberships: { role: "ta"})},
+    has_many :tas, -> { where(course_memberships: { role: "ta" }) },
                 through: :course_memberships, source: :user
-    has_many :students, -> { where(course_memberships: { role: "student"})},
+    has_many :students, -> { where(course_memberships: { role: "student" }) },
                 through: :course_memberships, source: :user
-    
+
     normalizes :code, with: ->(code) { code.to_s.strip.upcase }
 
     before_validation :assign_code, on: :create
-    
+
     validates :name, presence: true
     validates :code, presence: true, uniqueness: true
     validate :owner_must_be_instructor

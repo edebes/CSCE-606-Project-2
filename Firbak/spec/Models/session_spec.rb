@@ -285,7 +285,7 @@ RSpec.describe Session, type: :model do
       question1 = Question.create!(body: "What is 2+2?", number: 2, question_set: question_set)
       question2 = Question.create!(body: "What is 3+3?", number: 3, question_set: question_set)
 
-      expect(session.ordered_questions).to eq([question1, question2])
+      expect(session.ordered_questions).to eq([ question1, question2 ])
     end
   end
 

@@ -1,8 +1,8 @@
 class QuestionSetsController < ApplicationController
   before_action :require_login
-  before_action :require_instructor, only: [:new, :create, :edit, :update, :destroy, :launch_session]
-  before_action :set_question_set, only: [:edit, :update, :destroy, :launch_session]
-  before_action :require_owner, only: [:edit, :update, :destroy]
+  before_action :require_instructor, only: [ :new, :create, :edit, :update, :destroy, :launch_session ]
+  before_action :set_question_set, only: [ :edit, :update, :destroy, :launch_session ]
+  before_action :require_owner, only: [ :edit, :update, :destroy ]
 
   def new
     @question_set = QuestionSet.new
@@ -24,12 +24,12 @@ class QuestionSetsController < ApplicationController
   def index
     @question_sets = if current_user.can_manage_sets?
                        QuestionSet.where(owner: current_user).includes(:courses).order(:title)
-                     else
+    else
                        QuestionSet.none
-                     end
+    end
     @taught_course_ids = current_user.taught_courses.pluck(:id)
   end
-  
+
   def edit
     @taught_courses = current_user.taught_courses.order(:name)
   end
@@ -64,13 +64,13 @@ class QuestionSetsController < ApplicationController
       render :edit, status: :unprocessable_content
     end
   end
-  
+
   def destroy
     if @question_set.live_session?
       redirect_to question_sets_path, alert: "End this set's live session before deleting it"
       return
     end
-    
+
     @question_set.destroy
     redirect_to question_sets_path, notice: "Question set deleted"
   end
@@ -85,7 +85,7 @@ class QuestionSetsController < ApplicationController
       flash[:alert] = "Add at least one question before starting a session"
       redirect_to question_sets_path and return
     end
-    
+
     # Checks if question set is part of a course so only course members can join
     if params[:course_id].blank?
       flash[:alert] = "Choose a course before starting a session"
@@ -125,4 +125,3 @@ class QuestionSetsController < ApplicationController
     permitted.merge(course_ids: chosen + others)
   end
 end
-

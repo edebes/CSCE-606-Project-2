@@ -150,9 +150,8 @@ class Session < ApplicationRecord
   # later doesn't hide what the class got wrong the first time.
 
   def build_summary
-
     first_attempts = responses.order(:created_at, :id)
-                    .group_by{ |response| [response.user_id, response.question_id] }
+                    .group_by { |response| [ response.user_id, response.question_id ] }
                     .values.map(&:first)
     by_question = first_attempts.group_by(&:question_id)
 
@@ -194,4 +193,3 @@ class Session < ApplicationRecord
     errors.add(:question_set, "is not part of this course")
   end
 end
-

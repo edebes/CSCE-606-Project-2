@@ -5,6 +5,6 @@ class AddConstraintsToResponses < ActiveRecord::Migration[8.1]
     change_column_null :responses, :question_id, false
     change_column_null :responses, :choice_id, false
 
-    add_index :responses, [:session_id, :user_id]
+    add_index :responses, [ :session_id, :user_id ]
   end
 end
