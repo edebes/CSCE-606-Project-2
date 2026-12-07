@@ -209,6 +209,19 @@ Attendees: Alex Gonce, Eric Debes, Jaelen Dixon, Gokulan Valavan, Yashas Suresh
 Summary: 
 - cleaning up open PRs, one left open and two tasks left
 - clarification on how roles get changed and role per course set as “Future Work”
-- extended spring to end of week so we can just have code completely done
+- extended sprint to end of week so we can just have code completely done
 - added “As an Instructor, so that I can create new content for my classes, I want to be able to create question sets.” (1)
 - list when TAs/Instructors join sessions
+
+### Sprint Review & Retrospective 12/5
+Attendees: Alex Gonce, Eric Debes, Jaelen Dixon, Gokulan Valavan, Yashas Suresh
+
+Summary: 
+- Dr. Ritchey reviewed project in current state on 12/2
+  - add list of TAs who’ve joined a session to session page for professor
+  - most other features worked pretty well
+- Team reviewed project on 12/5
+  - there are a lot of features surrounding user permissions we would like to work on but at this point, that is future work
+  - sessions and questions sets otherwise work well
+- should’ve just had sprint 3 go till closer to project deadline and not tried to have a sprint 4 planned
+- try to bring up “the little things” earlier
