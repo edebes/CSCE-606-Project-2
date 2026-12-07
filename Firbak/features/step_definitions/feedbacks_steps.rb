@@ -1,11 +1,24 @@
-
-
+# Only members of a session's course can join it. Without a course_id
+# column, each session gets its own course, owned by the host, with every
+# user that exists so far enrolled in their own role.
 Given('the following session exists:') do |table|
     table.hashes.each do |attrs|
+        host = User.find(attrs['host_id'])
+        question_set = QuestionSet.find(attrs['question_set_id'])
+        course = if attrs['course_id'].present?
+                   Course.find(attrs['course_id'])
+        else
+                   Course.create_for(host, name: "Course for session #{attrs['code']}").tap do |c|
+                     User.where.not(id: host.id).find_each { |user| c.add_member(user, user.role) }
+                   end
+        end
+        course.question_sets << question_set unless course.question_sets.include?(question_set)
+
         Session.create!(
           id: attrs['id'],
-          question_set_id: attrs['question_set_id'],
-          host_id: attrs['host_id'],
+          question_set: question_set,
+          host: host,
+          course: course,
           code: attrs['code'],
           status: attrs['status'].presence || 'active',
           summary: {}

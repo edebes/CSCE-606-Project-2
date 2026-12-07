@@ -20,7 +20,9 @@ Given "an instructor has launched a session for the question set" do
   @question = question_set.questions.create!(body: @question_body, number: 1)
   @wrong_choice = @question.choices.create!(@wrong_choice_attributes)
   @correct_choice = @question.choices.create!(@correct_choice_attributes)
-  @session = Session.start(question_set_id: question_set.id, host: @instructor)
+  @course = Course.create_for(@instructor, name: "Resubmission course")
+  @course.question_sets << question_set
+  @session = Session.start(question_set_id: question_set.id, host: @instructor, course: @course)
 end
 
 Given "I am signed in as a student" do
@@ -32,6 +34,7 @@ Given "I am signed in as a student" do
     password: password,
     password_confirmation: password
   )
+  @course&.add_member(@student, "student")
   visit login_path
   fill_in "Email", with: @student.email
   fill_in "Password", with: password

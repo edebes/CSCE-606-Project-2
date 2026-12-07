@@ -1,6 +1,6 @@
 class Choice < ApplicationRecord
   validates :body, presence: true
-  validates :correct, inclusion: { in: [true, false] }
+  validates :correct, inclusion: { in: [ true, false ] }
 
   belongs_to :question
   has_many :responses, dependent: :destroy

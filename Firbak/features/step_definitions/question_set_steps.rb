@@ -13,16 +13,22 @@
 #   "Save question set"            - submit button
 # The index page lists each set in its own table row with a "Delete" button.
 
-When("I create a question set {string} with the question {string} and choices:") do |title, question, table|
+When("I create a question set {string}") do |title|
   visit new_question_set_path
-  fill_in "Title", with: title
-  fill_in "Question", with: question
-  table.hashes.each.with_index(1) do |row, n|
-    fill_in "Choice #{n}", with: row["body"]
-    fill_in "Feedback for choice #{n}", with: row["feedback"].to_s
-    check "Choice #{n} is correct" if row["correct"] == "true"
+  fill_in "question_set[title]", with: title
+  click_button "Create Question set"
+end
+
+When("I add the question {string} to the question set {string} with choices:") do |body, title, table|
+  visit edit_question_set_path(QuestionSet.find_by!(title: title))
+  click_link "New Question"
+  fill_in "Body", with: body
+  table.hashes.each_with_index do |row, i|
+    fill_in "question[choices_attributes][#{i}][body]", with: row["body"]
+    fill_in "question[choices_attributes][#{i}][feedback]", with: row["feedback"].to_s
+    check "question[choices_attributes][#{i}][correct]" if row["correct"] == "true"
   end
-  click_button "Save question set"
+  click_button "Create question"
 end
 
 When("I rename the question set {string} to {string}") do |old_title, new_title|
@@ -56,4 +62,21 @@ end
 
 Then("no question set titled {string} should exist") do |title|
   expect(QuestionSet.find_by(title: title)).to be_nil
+end
+
+Then("the question {string} should have the correct answer {string}") do |body, answer|
+  expect(Question.find_by!(body: body).correct_choice.body).to eq(answer)
+end
+
+When("I edit the question {string} so that no answer is correct") do |body|
+  question = Question.find_by!(body: body)
+  visit edit_question_path(question)
+  question.choices.size.times { |i| uncheck "question[choices_attributes][#{i}][correct]" }
+  click_button "Save question"
+end
+
+When("I delete the question {string}") do |body|
+  question = Question.find_by!(body: body)
+  visit edit_question_set_path(question.question_set)
+  within("tr", text: body) { click_button "Delete Question" }
 end

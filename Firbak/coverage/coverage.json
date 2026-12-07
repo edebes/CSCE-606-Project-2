@@ -1,0 +1,4049 @@
+{
+  "$schema": "https://raw.githubusercontent.com/simplecov-ruby/simplecov/main/schemas/coverage-v1.3.schema.json",
+  "meta": {
+    "schema_version": "1.3",
+    "simplecov_version": "1.3.2",
+    "command_name": "Cucumber Features, RSpec",
+    "command_names": [
+      "Cucumber Features",
+      "RSpec"
+    ],
+    "project_name": "Firbak",
+    "timestamp": "2026-12-05T14:39:01.405-06:00",
+    "root": "/home/eric_debes/CSCE 606/CSCE-606-Project-2/Firbak",
+    "commit": "1d0985786696c08919048ecfe87dba3bccc8d844",
+    "primary_coverage": "line",
+    "line_coverage": true,
+    "branch_coverage": false,
+    "method_coverage": false
+  },
+  "total": {
+    "lines": {
+      "covered": 569,
+      "missed": 7,
+      "omitted": 494,
+      "total": 576,
+      "percent": 98.78472222222223,
+      "strength": 36.880208333333336
+    }
+  },
+  "coverage": {
+    "app/controllers/application_controller.rb": {
+      "source": [
+        "class ApplicationController < ActionController::Base",
+        "  # Rack::Test (Cucumber) is not a \"modern browser\"; keep this for real browsers only.",
+        "  allow_browser versions: :modern unless Rails.env.test?",
+        "  stale_when_importmap_changes",
+        "",
+        "  helper_method :current_user, :logged_in?",
+        "",
+        "  private",
+        "",
+        "  def current_user",
+        "    @current_user ||= User.find_by(id: session[:user_id]) if session[:user_id]",
+        "  end",
+        "",
+        "  def logged_in?",
+        "    current_user.present?",
+        "  end",
+        "",
+        "  def require_login",
+        "    return if logged_in?",
+        "",
+        "    flash[:alert] = \"You must log in first\"",
+        "    redirect_to login_path",
+        "  end",
+        "",
+        "  def require_instructor",
+        "    return if current_user&.can_manage_sets?",
+        "",
+        "    flash[:alert] = \"You are not authorized to do that\"",
+        "    redirect_back fallback_location: join_session_path",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        null,
+        2,
+        2,
+        null,
+        2,
+        null,
+        2,
+        null,
+        2,
+        3366,
+        null,
+        null,
+        2,
+        1071,
+        null,
+        null,
+        2,
+        564,
+        null,
+        7,
+        7,
+        null,
+        null,
+        2,
+        91,
+        null,
+        10,
+        10,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 17,
+      "missed_lines": 0,
+      "omitted_lines": 14,
+      "total_lines": 17
+    },
+    "app/controllers/courses_controller.rb": {
+      "source": [
+        "class CoursesController < ApplicationController",
+        "  before_action :require_login",
+        "  before_action :require_instructor, only: [ :new, :create ]",
+        "",
+        "  def index",
+        "    @courses = current_user.courses",
+        "                           .preload(course_memberships: :user)",
+        "                           .order(:name)",
+        "                           .load",
+        "  end",
+        "",
+        "  def new",
+        "    @course = Course.new",
+        "  end",
+        "",
+        "  def create",
+        "    @course = Course.create_for(current_user, course_params)",
+        "",
+        "    if @course.persisted?",
+        "      redirect_to courses_path,",
+        "                  notice: \"Course created. Share the join code #{@course.code} with your class.\"",
+        "    else",
+        "      flash.now[:alert] = \"Please fix the problems below.\"",
+        "      render :new, status: :unprocessable_content",
+        "    end",
+        "  end",
+        "",
+        "  def join",
+        "    code = params[:course_code].to_s",
+        "    course = Course.find_by(code: code) if code.present?",
+        "    result = course ? course.join(current_user, code) : :invalid_code",
+        "",
+        "    case result",
+        "    when :ok",
+        "      redirect_to courses_path, notice: \"Joined #{course.name}\"",
+        "    when :already_member",
+        "      redirect_to courses_path, notice: \"You are already in #{course.name}\"",
+        "    else",
+        "      redirect_to courses_path, alert: \"Invalid course code\"",
+        "    end",
+        "  end",
+        "",
+        "  def update_member_role",
+        "    course = Course.find(params[:id])",
+        "",
+        "    unless course.instructor?(current_user)",
+        "      return redirect_to courses_path, alert: \"You are not authorized to do that\"",
+        "    end",
+        "",
+        "    membership = course.course_memberships.find_by(user_id: params[:user_id])",
+        "    return head :not_found unless membership",
+        "",
+        "    role = params[:role].to_s",
+        "    unless CourseMembership::ROLES.include?(role)",
+        "      return redirect_to courses_path, alert: \"Invalid course role\"",
+        "    end",
+        "",
+        "    is_course_owner = course.owner_id == current_user.id",
+        "    is_target_owner = course.owner_id == membership.user_id",
+        "    if (role == \"instructor\" && !is_course_owner) || (is_target_owner && role != \"instructor\")",
+        "      return redirect_to courses_path, alert: \"You are not authorized to do that\"",
+        "    end",
+        "",
+        "    if membership.update(role: role)",
+        "      redirect_to courses_path, notice: \"Role updated\"",
+        "    else",
+        "      redirect_to courses_path, alert: membership.errors.full_messages.to_sentence",
+        "    end",
+        "  end",
+        "",
+        "  private",
+        "",
+        "  def course_params",
+        "    params.require(:course).permit(:name)",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        2,
+        null,
+        2,
+        22,
+        null,
+        null,
+        null,
+        null,
+        null,
+        2,
+        2,
+        null,
+        null,
+        2,
+        3,
+        null,
+        3,
+        2,
+        null,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        2,
+        8,
+        8,
+        8,
+        null,
+        8,
+        null,
+        5,
+        null,
+        1,
+        null,
+        2,
+        null,
+        null,
+        null,
+        2,
+        15,
+        null,
+        15,
+        2,
+        null,
+        null,
+        13,
+        13,
+        null,
+        12,
+        12,
+        1,
+        null,
+        null,
+        11,
+        11,
+        11,
+        2,
+        null,
+        null,
+        9,
+        9,
+        null,
+        0,
+        null,
+        null,
+        null,
+        2,
+        null,
+        2,
+        3,
+        null,
+        null
+      ],
+      "lines_covered_percent": 97.5,
+      "covered_lines": 39,
+      "missed_lines": 1,
+      "omitted_lines": 36,
+      "total_lines": 40
+    },
+    "app/controllers/feedbacks_controller.rb": {
+      "source": [
+        "class FeedbacksController < ApplicationController",
+        "  before_action :require_login",
+        "  before_action :set_session, only: %i[new send_feedback]",
+        "  before_action :set_recipient, only: %i[new send_feedback]",
+        "  before_action :authorize_feedback_sender!, only: %i[new send_feedback]",
+        "  before_action :authorize_feedback_recipient!, only: %i[new send_feedback]",
+        "",
+        "  # GET /sessions/:session_id/feedback",
+        "  def new",
+        "    @feedback = Feedback.new",
+        "    @question = @session",
+        "                .question_set",
+        "                .questions",
+        "                .find_by(",
+        "                  number: get_feedback_params[:question]",
+        "                )",
+        "",
+        "    return if @question",
+        "",
+        "    redirect_to session_path(@session), alert: \"Question not found.\"",
+        "  end",
+        "",
+        "  # POST /sessions/:session_id/feedback",
+        "  def send_feedback",
+        "    # session = Session.find(feedback_params[:session_id])",
+        "",
+        "    @question = @session.question_set.questions.find_by!(",
+        "      number: post_feedback_params[:question]",
+        "    )",
+        "",
+        "    @feedback = Feedback.new(",
+        "      session: @session,",
+        "      to_user: @recipient,",
+        "      from_user: current_user,",
+        "      question: @question,",
+        "      content: post_feedback_params[:content]",
+        "    )",
+        "",
+        "    respond_to do |format|",
+        "      if @feedback.save",
+        "        format.html { redirect_to session_path(@feedback.session), notice: \"Feedback was sent successfully\" }",
+        "      else",
+        "        format.html { render :new, status: :unprocessable_content }",
+        "      end",
+        "    end",
+        "  end",
+        "",
+        "  private",
+        "",
+        "  def set_session",
+        "    @session = Session.find(params[:session_id])",
+        "  end",
+        "",
+        "  def set_recipient",
+        "    @recipient = User.find(params[:to])",
+        "  end",
+        "",
+        "  def authorize_feedback_recipient!",
+        "    return if @session.participants.exists?(id: @recipient.id)",
+        "",
+        "    redirect_to session_path(@session), alert: \"#{@recipient.name} is not an active participant in this session.\"",
+        "  end",
+        "",
+        "  def authorize_feedback_sender!",
+        "    if @session.ended?",
+        "      redirect_to session_path(@session), alert: \"Session has ended\"",
+        "      return",
+        "    end",
+        "",
+        "    allowed = (current_user.can_give_live_feedback? || @session.course&.user_can_give_live_feedback?(current_user)) &&",
+        "              (@session.host_id == current_user.id ||",
+        "               @session.participants.exists?(id: current_user.id))",
+        "",
+        "    return if allowed",
+        "",
+        "    redirect_to session_path(@session), alert: \"You are not authorized to send feedback\"",
+        "  end",
+        "",
+        "  def post_feedback_params",
+        "    top_level = params.permit(:session_id, :question, :to)",
+        "    nested = params.expect(feedback: [ :content ])",
+        "    nested.merge(top_level)",
+        "  end",
+        "",
+        "  def get_feedback_params",
+        "    params.permit(:session_id, :question, :to)",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        null,
+        null,
+        2,
+        6,
+        6,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        6,
+        null,
+        1,
+        null,
+        null,
+        null,
+        2,
+        null,
+        null,
+        5,
+        null,
+        null,
+        null,
+        5,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        5,
+        5,
+        8,
+        null,
+        2,
+        null,
+        null,
+        null,
+        null,
+        2,
+        null,
+        2,
+        16,
+        null,
+        null,
+        2,
+        16,
+        null,
+        null,
+        2,
+        13,
+        null,
+        2,
+        null,
+        null,
+        2,
+        16,
+        2,
+        2,
+        null,
+        null,
+        14,
+        13,
+        null,
+        null,
+        14,
+        null,
+        1,
+        null,
+        null,
+        2,
+        10,
+        10,
+        10,
+        null,
+        null,
+        2,
+        6,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 40,
+      "missed_lines": 0,
+      "omitted_lines": 48,
+      "total_lines": 40
+    },
+    "app/controllers/logins_controller.rb": {
+      "source": [
+        "class LoginsController < ApplicationController",
+        "  def new",
+        "  end",
+        "",
+        "  def create",
+        "    user = User.find_by(email: params[:email].to_s.strip)",
+        "    if user&.authenticate(params[:password].to_s)",
+        "      reset_session",
+        "      session[:user_id] = user.id",
+        "      if user.can_manage_sets?",
+        "        redirect_to question_sets_path, notice: \"Logged in\"",
+        "      else",
+        "        redirect_to join_session_path, notice: \"Logged in\"",
+        "      end",
+        "    else",
+        "      flash.now[:alert] = \"Invalid email or password\"",
+        "      render :new, status: :unprocessable_content",
+        "    end",
+        "  end",
+        "",
+        "  def destroy",
+        "    Session.where(host_id: current_user.id, status: \"active\").find_each(&:end) if current_user",
+        "    reset_session",
+        "    redirect_to login_path, notice: \"Logged out\"",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        null,
+        null,
+        2,
+        130,
+        130,
+        127,
+        127,
+        127,
+        59,
+        null,
+        68,
+        null,
+        null,
+        3,
+        3,
+        null,
+        null,
+        null,
+        2,
+        20,
+        20,
+        20,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 16,
+      "missed_lines": 0,
+      "omitted_lines": 10,
+      "total_lines": 16
+    },
+    "app/controllers/question_sets_controller.rb": {
+      "source": [
+        "class QuestionSetsController < ApplicationController",
+        "  before_action :require_login",
+        "  before_action :require_instructor, only: [ :new, :create, :edit, :update, :destroy, :launch_session ]",
+        "  before_action :set_question_set, only: [ :edit, :update, :destroy, :launch_session ]",
+        "  before_action :require_owner, only: [ :edit, :update, :destroy ]",
+        "",
+        "  def new",
+        "    @question_set = QuestionSet.new",
+        "    render :new",
+        "  end",
+        "",
+        "  def create",
+        "    @question_set = QuestionSet.new(params.require(:question_set).permit(:title))",
+        "    @question_set.owner = current_user",
+        "    if @question_set.save",
+        "      flash[:success] = \"New Question Set successfully added!\"",
+        "      redirect_to edit_question_set_url(@question_set)",
+        "    else",
+        "      flash.now[:error] = \"Question Set creation failed\"",
+        "      render :new",
+        "    end",
+        "  end",
+        "",
+        "  def index",
+        "    @question_sets = if current_user.can_manage_sets?",
+        "                       QuestionSet.where(owner: current_user).includes(:courses).order(:title)",
+        "    else",
+        "                       QuestionSet.none",
+        "    end",
+        "    @taught_course_ids = current_user.taught_courses.pluck(:id)",
+        "  end",
+        "",
+        "  def edit",
+        "    @taught_courses = current_user.taught_courses.order(:name)",
+        "  end",
+        "",
+        "  # #78: past (ended) session summaries grouped by question set, so a",
+        "  # professor can see how the class has done on each set over time.",
+        "  def history",
+        "    unless current_user.can_manage_sets?",
+        "      redirect_to join_session_path, alert: \"You are not authorized to do that.\"",
+        "      return",
+        "    end",
+        "",
+        "    @history = QuestionSet.where(owner: current_user).order(:title).map do |question_set|",
+        "      past_sessions = question_set.sessions.where(status: \"ended\").order(:updated_at, :id).to_a",
+        "      accuracies = past_sessions.map(&:summary_accuracy_percentage).compact",
+        "",
+        "      {",
+        "        question_set: question_set,",
+        "        past_sessions: past_sessions.reverse,",
+        "        first_accuracy: accuracies.first,",
+        "        latest_accuracy: accuracies.last,",
+        "        accuracy_change: accuracies.size >= 2 ? accuracies.last - accuracies.first : nil",
+        "      }",
+        "    end",
+        "  end",
+        "",
+        "  def update",
+        "    if @question_set.update(question_set_params)",
+        "      redirect_to question_sets_path, notice: \"Question set updated\"",
+        "    else",
+        "      @taught_courses = current_user.taught_courses.order(:name)",
+        "      render :edit, status: :unprocessable_content",
+        "    end",
+        "  end",
+        "",
+        "  def destroy",
+        "    if @question_set.live_session?",
+        "      redirect_to question_sets_path, alert: \"End this set's live session before deleting it\"",
+        "      return",
+        "    end",
+        "",
+        "    @question_set.destroy",
+        "    redirect_to question_sets_path, notice: \"Question set deleted\"",
+        "  end",
+        "",
+        "  def launch_session",
+        "    unless current_user.can_manage_sets? && @question_set.owner == current_user",
+        "      flash[:alert] = \"You are not authorized to do that\"",
+        "      redirect_to question_sets_path and return",
+        "    end",
+        "",
+        "    if @question_set.questions.none?",
+        "      flash[:alert] = \"Add at least one question before starting a session\"",
+        "      redirect_to question_sets_path and return",
+        "    end",
+        "",
+        "    # Checks if question set is part of a course so only course members can join",
+        "    if params[:course_id].blank?",
+        "      flash[:alert] = \"Choose a course before starting a session\"",
+        "      redirect_to question_sets_path and return",
+        "    end",
+        "",
+        "    course = current_user.taught_courses.find_by(id: params[:course_id])",
+        "    unless course && @question_set.courses.include?(course)",
+        "      flash[:alert] = \"That question set isn't part of that course\"",
+        "      redirect_to question_sets_path and return",
+        "    end",
+        "",
+        "    live_session = Session.start(question_set_id: @question_set.id, host: current_user, course: course)",
+        "    redirect_to session_path(live_session), notice: \"Session started\"",
+        "  end",
+        "",
+        "  private",
+        "",
+        "  def set_question_set",
+        "    @question_set = QuestionSet.find(params[:id])",
+        "  end",
+        "",
+        "  # Only the instructor who owns a set may edit it.",
+        "  def require_owner",
+        "    return if @question_set.owner == current_user",
+        "",
+        "    redirect_to question_sets_path, alert: \"You are not authorized to do that\"",
+        "  end",
+        "",
+        "  def question_set_params",
+        "    permitted = params.require(:question_set).permit(:title, course_ids: [])",
+        "    return permitted unless permitted.key?(:course_ids)",
+        "",
+        "    taught_ids = current_user.taught_courses.pluck(:id)",
+        "    chosen = permitted[:course_ids].compact_blank.map(&:to_i) & taught_ids",
+        "    others = @question_set.course_ids - taught_ids",
+        "    permitted.merge(course_ids: chosen + others)",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        null,
+        2,
+        3,
+        3,
+        null,
+        null,
+        2,
+        4,
+        4,
+        4,
+        2,
+        2,
+        null,
+        2,
+        2,
+        null,
+        null,
+        null,
+        2,
+        78,
+        77,
+        null,
+        1,
+        null,
+        78,
+        null,
+        null,
+        2,
+        17,
+        null,
+        null,
+        null,
+        null,
+        2,
+        7,
+        3,
+        3,
+        null,
+        null,
+        4,
+        10,
+        10,
+        null,
+        null,
+        10,
+        null,
+        null,
+        null,
+        10,
+        null,
+        null,
+        null,
+        null,
+        2,
+        5,
+        4,
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        2,
+        6,
+        2,
+        2,
+        null,
+        null,
+        4,
+        4,
+        null,
+        null,
+        2,
+        11,
+        2,
+        2,
+        null,
+        null,
+        9,
+        2,
+        2,
+        null,
+        null,
+        null,
+        7,
+        2,
+        2,
+        null,
+        null,
+        5,
+        5,
+        1,
+        1,
+        null,
+        null,
+        4,
+        4,
+        null,
+        null,
+        2,
+        null,
+        2,
+        42,
+        null,
+        null,
+        null,
+        2,
+        31,
+        null,
+        3,
+        null,
+        null,
+        2,
+        5,
+        5,
+        null,
+        1,
+        1,
+        1,
+        1,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 72,
+      "missed_lines": 0,
+      "omitted_lines": 55,
+      "total_lines": 72
+    },
+    "app/controllers/questions_controller.rb": {
+      "source": [
+        "class QuestionsController < ApplicationController",
+        "  before_action :require_login, :require_instructor",
+        "  before_action :set_question_set, only: [ :new, :create ]",
+        "  before_action :set_question, only: [ :edit, :update, :destroy ]",
+        "  before_action :require_owner",
+        "",
+        "  def new",
+        "    @question = @question_set.questions.build",
+        "    4.times { @question.choices.build } # Renders 4 blank answer inputs",
+        "  end",
+        "",
+        "  def create",
+        "    @question = @question_set.questions.build(question_params)",
+        "    @question.number = @question_set.questions.maximum(:number).to_i + 1",
+        "",
+        "    if valid_question? && @question.save",
+        "      redirect_to edit_question_set_path(@question_set), notice: \"Question created.\"",
+        "    else",
+        "      (4 - @question.choices.size).times { @question.choices.build }",
+        "      render :new, status: :unprocessable_content",
+        "    end",
+        "  end",
+        "",
+        "  def edit",
+        "  end",
+        "",
+        "  def update",
+        "    @question.assign_attributes(question_params)",
+        "",
+        "    if valid_question? && @question.save",
+        "      redirect_to edit_question_set_path(@question.question_set), notice: \"Question updated.\"",
+        "    else",
+        "      render :edit, status: :unprocessable_content",
+        "    end",
+        "  end",
+        "",
+        "  def destroy",
+        "    question_set = @question.question_set",
+        "    if question_set.live_session?",
+        "      redirect_to edit_question_set_path(question_set), alert: \"End this set's live session before deleting its questions\"",
+        "      return",
+        "    end",
+        "",
+        "    @question.destroy",
+        "    question_set.questions.order(:number).each.with_index(1) do |question, n|",
+        "      question.update_column(:number, n) unless question.number == n",
+        "    end",
+        "    redirect_to edit_question_set_path(question_set), notice: \"Question deleted.\"",
+        "  end",
+        "",
+        "  private",
+        "",
+        "  def set_question",
+        "    @question = Question.find(params[:id])",
+        "  end",
+        "",
+        "  def question_params",
+        "    params.require(:question).permit(:body, choices_attributes: [ :id, :body, :correct, :feedback ])",
+        "  end",
+        "",
+        "  def set_question_set",
+        "    @question_set = QuestionSet.find(params[:question_set_id])",
+        "  end",
+        "",
+        "  def require_owner",
+        "    owner = (@question_set || @question.question_set).owner",
+        "    return if owner == current_user",
+        "",
+        "    redirect_to question_sets_path, alert: \"You are not authorized to do that\"",
+        "  end",
+        "",
+        "  def valid_question?",
+        "    valid = @question.valid?",
+        "    unless @question.choices.reject(&:marked_for_destruction?).any?(&:correct)",
+        "      @question.errors.add(:base, \"Each question must have a correct answer\")",
+        "      valid = false",
+        "    end",
+        "    valid",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        null,
+        2,
+        6,
+        30,
+        null,
+        null,
+        2,
+        8,
+        8,
+        null,
+        8,
+        5,
+        null,
+        11,
+        3,
+        null,
+        null,
+        null,
+        2,
+        null,
+        null,
+        2,
+        4,
+        null,
+        4,
+        1,
+        null,
+        3,
+        null,
+        null,
+        null,
+        2,
+        4,
+        4,
+        2,
+        2,
+        null,
+        null,
+        2,
+        2,
+        0,
+        null,
+        2,
+        null,
+        null,
+        2,
+        null,
+        2,
+        12,
+        null,
+        null,
+        2,
+        12,
+        null,
+        null,
+        2,
+        15,
+        null,
+        null,
+        2,
+        27,
+        27,
+        null,
+        3,
+        null,
+        null,
+        2,
+        12,
+        12,
+        5,
+        5,
+        null,
+        12,
+        null,
+        null
+      ],
+      "lines_covered_percent": 97.87234042553192,
+      "covered_lines": 46,
+      "missed_lines": 1,
+      "omitted_lines": 33,
+      "total_lines": 47
+    },
+    "app/controllers/registrations_controller.rb": {
+      "source": [
+        "# Issue #62 - new users create their own (student) account.",
+        "class RegistrationsController < ApplicationController",
+        "  def new",
+        "    if logged_in?",
+        "      redirect_to root_path, notice: \"You are already logged in.\"",
+        "      return",
+        "    end",
+        "    @user = User.new",
+        "  end",
+        "",
+        "  def create",
+        "    # Role is never taken from the form: every new account is a student.",
+        "    # Instructors change roles from their own page (#64).",
+        "    @user = User.new(registration_params.merge(role: \"student\"))",
+        "",
+        "    if @user.save(context: :registration)",
+        "      reset_session",
+        "      session[:user_id] = @user.id",
+        "      redirect_to join_session_path, notice: \"Welcome, #{@user.name}! Your student account is ready.\"",
+        "    else",
+        "      flash.now[:alert] = \"Please fix the problems below.\"",
+        "      render :new, status: :unprocessable_content",
+        "    end",
+        "  end",
+        "",
+        "  private",
+        "",
+        "  def registration_params",
+        "    params.require(:user).permit(:name, :email, :password, :password_confirmation)",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        null,
+        2,
+        2,
+        8,
+        1,
+        1,
+        null,
+        7,
+        null,
+        null,
+        2,
+        null,
+        null,
+        9,
+        null,
+        9,
+        4,
+        4,
+        4,
+        null,
+        5,
+        5,
+        null,
+        null,
+        null,
+        2,
+        null,
+        2,
+        9,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 17,
+      "missed_lines": 0,
+      "omitted_lines": 14,
+      "total_lines": 17
+    },
+    "app/controllers/responses_controller.rb": {
+      "source": [
+        "class ResponsesController < ApplicationController",
+        "   before_action :require_login",
+        "   before_action :set_session",
+        "",
+        "   def create",
+        "     if @session.ended?",
+        "       redirect_to session_path(@session), alert: \"Session has ended.\"",
+        "       return",
+        "     end",
+        "     @question = @session.current_question_for(current_user)",
+        "",
+        "     unless @question",
+        "       redirect_to session_path(@session), notice: \"You have completed all questions in this session.\"",
+        "       return",
+        "     end",
+        "     @choice = @question.choices.find_by(id: params[:choice_id])",
+        "     @response = @session.submit_response(current_user, @question, @choice)",
+        "",
+        "     case @response",
+        "     # The result and feedback now stay on the page itself, so take the feedback out of the flash message to avoid showing it twice.",
+        "     when Response",
+        "       redirect_to session_path(@session)",
+        "     when :ended",
+        "       redirect_to session_path(@session), alert: \"Session has ended.\"",
+        "     when :not_participant",
+        "       redirect_to session_path(@session), alert: \"You are not a participant in this session.\"",
+        "     when :not_student",
+        "       redirect_to session_path(@session), alert: \"Only students can submit answers.\"",
+        "     else",
+        "       redirect_to session_path(@session), alert: \"Invalid question or choice.\"",
+        "     end",
+        "   end",
+        "",
+        "   private",
+        "",
+        "   def set_session",
+        "     @session = Session.find(params[:session_id])",
+        "   end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        2,
+        null,
+        2,
+        36,
+        2,
+        2,
+        null,
+        34,
+        null,
+        34,
+        1,
+        1,
+        null,
+        33,
+        33,
+        null,
+        33,
+        null,
+        null,
+        24,
+        null,
+        0,
+        null,
+        5,
+        null,
+        2,
+        null,
+        2,
+        null,
+        null,
+        null,
+        2,
+        null,
+        2,
+        36,
+        null,
+        null
+      ],
+      "lines_covered_percent": 95.45454545454545,
+      "covered_lines": 21,
+      "missed_lines": 1,
+      "omitted_lines": 17,
+      "total_lines": 22
+    },
+    "app/controllers/sessions_controller.rb": {
+      "source": [
+        "class SessionsController < ApplicationController",
+        "  before_action :require_login",
+        "",
+        "  def show",
+        "    @session = Session.find(params[:id])",
+        "    if @session.host_id == current_user.id || (@session.participants.include?(current_user) && (current_user.can_give_live_feedback? || @session.course&.user_can_give_live_feedback?(current_user)))",
+        "      @host_view = true",
+        "    elsif @session.participants.include?(current_user)",
+        "      @current_question = @session.current_question_for(current_user) unless @session.ended?",
+        "      # #28: the student's most recent answer, so its result and feedback stay on the page after a refresh",
+        "      @latest_response = @session.responses.where(user: current_user).order(:created_at, :id).last",
+        "      @latest_feedback = if @current_question",
+        "                           Feedback.where(",
+        "                             session: @session,",
+        "                             to_user: current_user,",
+        "                             question: @current_question",
+        "                           ).order(created_at: :desc, id: :desc).first",
+        "      end",
+        "    else",
+        "      redirect_to join_session_path, alert: \"You are not a participant in this session.\"",
+        "      nil",
+        "    end",
+        "  end",
+        "",
+        "  def new_join",
+        "  end",
+        "",
+        "  def join",
+        "    code = params[:session_code].to_s",
+        "    live_session = Session.find_by(code: code)",
+        "",
+        "    if live_session.nil?",
+        "      flash.now[:alert] = \"Invalid session code\"",
+        "      render :new_join, status: :unprocessable_content",
+        "      return",
+        "    end",
+        "",
+        "    if live_session.ended?",
+        "      flash.now[:alert] = \"Session has ended\"",
+        "      render :new_join, status: :unprocessable_content",
+        "    elsif !live_session.course&.member?(current_user)",
+        "      # Only members of the session's course may join it.",
+        "      flash.now[:alert] = \"You must be in this session's course to join it\"",
+        "      render :new_join, status: :unprocessable_content",
+        "    else",
+        "      live_session.join(current_user, code)",
+        "      redirect_to session_path(live_session), notice: \"Joined session\"",
+        "    end",
+        "  end",
+        "",
+        "  def end_session",
+        "    @session = Session.find(params[:id])",
+        "    if @session.host_id != current_user.id",
+        "      redirect_to join_session_path, alert: \"You are not authorized to do that.\"",
+        "      return",
+        "    end",
+        "",
+        "    if @session.ended?",
+        "      redirect_to summary_session_path(@session), notice: \"Session has already ended\"",
+        "      return",
+        "    end",
+        "    @session.end",
+        "    redirect_to summary_session_path(@session), notice: \"Session ended\"",
+        "  end",
+        "",
+        "  # #32: GET /sessions/:id/summary - host only, once the session has ended",
+        "  def summary",
+        "    @session = Session.find(params[:id])",
+        "    if @session.host_id != current_user.id",
+        "      fallback = @session.participants.include?(current_user) ? session_path(@session) : join_session_path",
+        "      redirect_to fallback, alert: \"You are not authorized to do that.\"",
+        "      return",
+        "    end",
+        "",
+        "    unless @session.ended?",
+        "      redirect_to session_path(@session), alert: \"End the session to see its summary.\"",
+        "      return",
+        "    end",
+        "    @summary = @session.session_summary",
+        "  end",
+        "",
+        "  def leave",
+        "    @session = Session.find(params[:id])",
+        "    if @session.host_id == current_user.id",
+        "      @session.end",
+        "      redirect_to question_sets_path, notice: \"Session ended.\"",
+        "    else",
+        "      redirect_to join_session_path, notice: \"You have left the session.\"",
+        "    end",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        null,
+        2,
+        107,
+        107,
+        45,
+        62,
+        56,
+        null,
+        56,
+        56,
+        47,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        6,
+        6,
+        null,
+        null,
+        null,
+        2,
+        null,
+        null,
+        2,
+        33,
+        33,
+        null,
+        33,
+        5,
+        5,
+        5,
+        null,
+        null,
+        28,
+        2,
+        2,
+        26,
+        null,
+        3,
+        3,
+        null,
+        23,
+        23,
+        null,
+        null,
+        null,
+        2,
+        16,
+        16,
+        5,
+        5,
+        null,
+        null,
+        11,
+        2,
+        2,
+        null,
+        9,
+        9,
+        null,
+        null,
+        null,
+        2,
+        18,
+        18,
+        5,
+        5,
+        5,
+        null,
+        null,
+        13,
+        1,
+        1,
+        null,
+        12,
+        null,
+        null,
+        2,
+        6,
+        6,
+        1,
+        1,
+        null,
+        5,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 55,
+      "missed_lines": 0,
+      "omitted_lines": 36,
+      "total_lines": 55
+    },
+    "app/helpers/application_helper.rb": {
+      "source": [
+        "module ApplicationHelper",
+        "end"
+      ],
+      "lines": [
+        2,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 1,
+      "missed_lines": 0,
+      "omitted_lines": 1,
+      "total_lines": 1
+    },
+    "app/helpers/courses_helper.rb": {
+      "source": [
+        "module CoursesHelper",
+        "  # \"ta\" -> \"TA\", \"student\" -> \"Student\"",
+        "  def role_label(role)",
+        "    role.to_s == \"ta\" ? \"TA\" : role.to_s.capitalize",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        null,
+        2,
+        98,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 3,
+      "missed_lines": 0,
+      "omitted_lines": 3,
+      "total_lines": 3
+    },
+    "app/jobs/application_job.rb": {
+      "source": [
+        "class ApplicationJob < ActiveJob::Base",
+        "  # Automatically retry jobs that encountered a deadlock",
+        "  # retry_on ActiveRecord::Deadlocked",
+        "",
+        "  # Most jobs are safe to ignore if the underlying records are no longer available",
+        "  # discard_on ActiveJob::DeserializationError",
+        "end"
+      ],
+      "lines": [
+        0,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "lines_covered_percent": 0.0,
+      "covered_lines": 0,
+      "missed_lines": 1,
+      "omitted_lines": 6,
+      "total_lines": 1
+    },
+    "app/mailers/application_mailer.rb": {
+      "source": [
+        "class ApplicationMailer < ActionMailer::Base",
+        "  default from: \"from@example.com\"",
+        "  layout \"mailer\"",
+        "end"
+      ],
+      "lines": [
+        0,
+        0,
+        0,
+        null
+      ],
+      "lines_covered_percent": 0.0,
+      "covered_lines": 0,
+      "missed_lines": 3,
+      "omitted_lines": 1,
+      "total_lines": 3
+    },
+    "app/models/application_record.rb": {
+      "source": [
+        "class ApplicationRecord < ActiveRecord::Base",
+        "  primary_abstract_class",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 2,
+      "missed_lines": 0,
+      "omitted_lines": 1,
+      "total_lines": 2
+    },
+    "app/models/choice.rb": {
+      "source": [
+        "class Choice < ApplicationRecord",
+        "  validates :body, presence: true",
+        "  validates :correct, inclusion: { in: [ true, false ] }",
+        "",
+        "  belongs_to :question",
+        "  has_many :responses, dependent: :destroy",
+        "",
+        "  def feedback_for_selection",
+        "    self.feedback",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        2,
+        null,
+        2,
+        2,
+        null,
+        2,
+        25,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 7,
+      "missed_lines": 0,
+      "omitted_lines": 4,
+      "total_lines": 7
+    },
+    "app/models/course.rb": {
+      "source": [
+        "# Renamed to Course since Class might conflict as an object",
+        "",
+        "class Course < ApplicationRecord",
+        "    CODE_CHARS = \"ABCDEFGHJKLMNPQRSTUVWXYZ23456789\".chars.freeze",
+        "    CODE_LENGTH = 6",
+        "",
+        "    belongs_to :owner, class_name: \"User\"",
+        "",
+        "    has_many :course_memberships, dependent: :destroy",
+        "    has_many :members, through: :course_memberships, source: :user",
+        "    has_many :sessions, dependent: :nullify",
+        "    has_and_belongs_to_many :question_sets",
+        "",
+        "    has_many :instructors, -> { where(course_memberships: { role: \"instructor\" }) },",
+        "                through: :course_memberships, source: :user",
+        "    has_many :tas, -> { where(course_memberships: { role: \"ta\" }) },",
+        "                through: :course_memberships, source: :user",
+        "    has_many :students, -> { where(course_memberships: { role: \"student\" }) },",
+        "                through: :course_memberships, source: :user",
+        "",
+        "    normalizes :code, with: ->(code) { code.to_s.strip.upcase }",
+        "",
+        "    before_validation :assign_code, on: :create",
+        "",
+        "    validates :name, presence: true",
+        "    validates :code, presence: true, uniqueness: true",
+        "    validate :owner_must_be_instructor",
+        "",
+        "",
+        "    def self.create_for(owner, attributes = {})",
+        "        course = new(attributes)",
+        "        course.owner = owner",
+        "        course.course_memberships.build(user: owner, role: \"instructor\")",
+        "        course.save",
+        "        course",
+        "    end",
+        "",
+        "    def self.generate_unique_code",
+        "        loop do",
+        "            code = Array.new(CODE_LENGTH) { CODE_CHARS[SecureRandom.random_number(CODE_CHARS.size)] }.join",
+        "            break code unless exists?(code: code)",
+        "        end",
+        "    end",
+        "",
+        "    def join(user, submitted_code)",
+        "        return :invalid_code if submitted_code.blank? || submitted_code.to_s.strip.upcase != code",
+        "        return :already_member if member?(user)",
+        "",
+        "        add_member(user, user.role) ? :ok : :error",
+        "    end",
+        "",
+        "    def add_member(user, role)",
+        "        membership = course_memberships.find_or_initialize_by(user: user)",
+        "        membership.role = role.to_s.downcase",
+        "        membership.save",
+        "    end",
+        "",
+        "    def remove_member(user)",
+        "        course_memberships.where(user: user).destroy_all.any?",
+        "    end",
+        "",
+        "    def enrolled_students",
+        "        students",
+        "    end",
+        "",
+        "    def member?(user)",
+        "        course_memberships.exists?(user: user)",
+        "    end",
+        "",
+        "    def role_of(user)",
+        "        course_memberships.find_by(user: user)&.role",
+        "    end",
+        "",
+        "    def instructor?(user)",
+        "        role_of(user) == \"instructor\"",
+        "    end",
+        "",
+        "    def ta?(user)",
+        "      role_of(user) == \"ta\"",
+        "    end",
+        "",
+        "    def user_can_give_live_feedback?(user)",
+        "      instructor?(user) || ta?(user)",
+        "    end",
+        "",
+        "    def roster",
+        "        course_memberships.to_a.sort_by do |membership|",
+        "            [ CourseMembership::ROLES.index(membership.role), membership.user.name.downcase ]",
+        "        end",
+        "    end",
+        "",
+        "    private",
+        "",
+        "    def assign_code",
+        "        self.code = self.class.generate_unique_code if code.blank?",
+        "    end",
+        "",
+        "    def owner_must_be_instructor",
+        "        return if owner.nil? || owner.can_create_courses?",
+        "",
+        "        errors.add(:owner, \"must be an instructor\")",
+        "    end",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        2,
+        2,
+        2,
+        null,
+        2,
+        null,
+        2,
+        2,
+        2,
+        2,
+        null,
+        4,
+        null,
+        4,
+        null,
+        96,
+        null,
+        null,
+        456,
+        null,
+        2,
+        null,
+        2,
+        2,
+        2,
+        null,
+        null,
+        2,
+        135,
+        135,
+        135,
+        135,
+        135,
+        null,
+        null,
+        2,
+        136,
+        952,
+        136,
+        null,
+        null,
+        null,
+        2,
+        12,
+        10,
+        null,
+        8,
+        null,
+        null,
+        2,
+        244,
+        244,
+        244,
+        null,
+        null,
+        2,
+        3,
+        null,
+        null,
+        2,
+        1,
+        null,
+        null,
+        2,
+        39,
+        null,
+        null,
+        2,
+        182,
+        null,
+        null,
+        2,
+        87,
+        null,
+        null,
+        2,
+        53,
+        null,
+        null,
+        2,
+        53,
+        null,
+        null,
+        2,
+        15,
+        43,
+        null,
+        null,
+        null,
+        2,
+        null,
+        2,
+        155,
+        null,
+        null,
+        2,
+        155,
+        null,
+        1,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 57,
+      "missed_lines": 0,
+      "omitted_lines": 46,
+      "total_lines": 57
+    },
+    "app/models/course_membership.rb": {
+      "source": [
+        "# Renamed to Course since Class might conflict as and object",
+        "",
+        "class CourseMembership < ApplicationRecord",
+        "  ROLES = %w[ instructor ta student].freeze",
+        "",
+        "  belongs_to :course",
+        "  belongs_to :user",
+        "",
+        "  validates :role, inclusion: { in: ROLES, message: \"must be instructor, ta, or student\" }",
+        "  validates :user_id, uniqueness: { scope: :course_id, message: \"is already in this course\" }",
+        "end"
+      ],
+      "lines": [
+        null,
+        null,
+        2,
+        2,
+        null,
+        2,
+        2,
+        null,
+        2,
+        2,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 6,
+      "missed_lines": 0,
+      "omitted_lines": 5,
+      "total_lines": 6
+    },
+    "app/models/feedback.rb": {
+      "source": [
+        "class Feedback < ActiveRecord::Base",
+        "  belongs_to :session",
+        "  belongs_to :to_user, class_name: \"User\"",
+        "  belongs_to :from_user, class_name: \"User\"",
+        "  belongs_to :question",
+        "",
+        "  validates :session, presence: true",
+        "  validates :to_user, presence: true",
+        "  validates :from_user, presence: true",
+        "  validates :question, presence: true",
+        "  validates :content, presence: true",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        null,
+        2,
+        2,
+        2,
+        2,
+        2,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 10,
+      "missed_lines": 0,
+      "omitted_lines": 2,
+      "total_lines": 10
+    },
+    "app/models/question.rb": {
+      "source": [
+        "class Question < ApplicationRecord",
+        "  validates :body, presence: true",
+        "  validates :number, presence: true",
+        "",
+        "  belongs_to :question_set",
+        "  has_many :responses, dependent: :destroy",
+        "  has_many :feedbacks, dependent: :destroy",
+        "  has_many :choices, dependent: :destroy, inverse_of: :question",
+        "  accepts_nested_attributes_for :choices, reject_if: ->(a) { a[:body].blank? }",
+        "",
+        "  def add_choice(body:, correct:, feedback: nil)",
+        "    choices.create(body: body, correct: correct, feedback: feedback)",
+        "  end",
+        "",
+        "  def remove_choice(choice)",
+        "    choices.destroy(choice)",
+        "  end",
+        "",
+        "  def correct_choice",
+        "    choices.find_by(correct: true)",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        2,
+        null,
+        2,
+        2,
+        2,
+        2,
+        32,
+        null,
+        2,
+        42,
+        null,
+        null,
+        2,
+        1,
+        null,
+        null,
+        2,
+        8,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 14,
+      "missed_lines": 0,
+      "omitted_lines": 8,
+      "total_lines": 14
+    },
+    "app/models/question_set.rb": {
+      "source": [
+        "class QuestionSet < ActiveRecord::Base",
+        "  validates :title, presence: true",
+        "  validates :owner, presence: true",
+        "",
+        "  # Sessions go first: their responses point at this set's questions and choices.",
+        "  has_many :sessions, dependent: :destroy",
+        "  has_many :questions, dependent: :destroy",
+        "  has_and_belongs_to_many :courses",
+        "  belongs_to :owner, class_name: \"User\"",
+        "  accepts_nested_attributes_for :questions, reject_if: ->(a) { a[:body].blank? }",
+        "",
+        "  def live_session?",
+        "    sessions.where(status: \"active\").exists?",
+        "  end",
+        "",
+        "  def add_question(question)",
+        "    questions.create(question)",
+        "  end",
+        "",
+        "  def remove_question(question)",
+        "    questions.destroy(question)",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        2,
+        null,
+        null,
+        2,
+        2,
+        2,
+        2,
+        2,
+        null,
+        2,
+        13,
+        null,
+        null,
+        2,
+        3,
+        null,
+        null,
+        2,
+        1,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 14,
+      "missed_lines": 0,
+      "omitted_lines": 9,
+      "total_lines": 14
+    },
+    "app/models/response.rb": {
+      "source": [
+        "class Response < ApplicationRecord",
+        "    belongs_to :session",
+        "    belongs_to :user",
+        "    belongs_to :question",
+        "    belongs_to :choice",
+        "    before_validation { self.correct = choice&.correct if correct.nil? }",
+        "",
+        "",
+        "    # #28: the instructor's pre-programmed feedback for the chosen wrong answer,",
+        "    # or nil when the answer is right or no feedback was written for that choice.",
+        "    def feedback",
+        "        return nil if correct",
+        "",
+        "        choice&.feedback_for_selection.presence",
+        "    end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        80,
+        null,
+        null,
+        null,
+        null,
+        2,
+        24,
+        null,
+        23,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 9,
+      "missed_lines": 0,
+      "omitted_lines": 7,
+      "total_lines": 9
+    },
+    "app/models/session.rb": {
+      "source": [
+        "class Session < ApplicationRecord",
+        "  STATUSES = %w[active ended].freeze",
+        "",
+        "  belongs_to :host, class_name: \"User\", foreign_key: :host_id",
+        "  belongs_to :question_set",
+        "  belongs_to :course, optional: true",
+        "  has_and_belongs_to_many :participants,",
+        "                          class_name: \"User\",",
+        "                          join_table: \"session_participants\",",
+        "                          association_foreign_key: \"user_id\"",
+        "  has_many :responses, dependent: :destroy",
+        "  has_many :feedbacks, dependent: :destroy",
+        "",
+        "  validates :question_set_id, presence: true",
+        "  validates :host_id, presence: true",
+        "  validates :code, presence: true, uniqueness: true",
+        "  validates :status, presence: true, inclusion: { in: STATUSES }",
+        "  validate :question_set_must_be_in_course, if: :course",
+        "",
+        "  def self.start(question_set_id:, host:, course: nil)",
+        "    create!(",
+        "      question_set_id: question_set_id,",
+        "      host: host,",
+        "      course: course,",
+        "      code: generate_unique_code,",
+        "      status: \"active\",",
+        "      summary: {}",
+        "    )",
+        "  end",
+        "",
+        "  def self.generate_unique_code",
+        "    loop do",
+        "      code = format(\"%04d\", SecureRandom.random_number(10_000))",
+        "      break code unless exists?(code: code)",
+        "    end",
+        "  end",
+        "",
+        "  def active?",
+        "    status == \"active\"",
+        "  end",
+        "",
+        "  def ended?",
+        "    status == \"ended\"",
+        "  end",
+        "",
+        "  # Ends the session and stores a summary snapshot.",
+        "  def end",
+        "    return session_summary if ended?",
+        "",
+        "    update!(status: \"ended\", summary: build_summary)",
+        "    session_summary",
+        "  end",
+        "",
+        "  # Adds a user when the code matches an active session.",
+        "  # Returns :ok, :invalid_code, or :ended.",
+        "  def join(user, submitted_code)",
+        "    return :ended if ended?",
+        "    return :invalid_code if submitted_code.blank? || submitted_code.to_s != code.to_s",
+        "",
+        "    participants << user unless participants.include?(user)",
+        "    :ok",
+        "  end",
+        "",
+        "  def send_live_feedback(student, content)",
+        "    return :ended if ended?",
+        "    return :not_participant unless participants.include?(student)",
+        "    return :not_recipient unless student.role == \"student\"",
+        "    return :blank if content.blank?",
+        "",
+        "    {",
+        "      session_id: id,",
+        "      to_user_id: student.id,",
+        "      content: content,",
+        "      delivered: true",
+        "    }",
+        "  end",
+        "",
+        "  def allow_resubmission(student, question_id)",
+        "    return false if ended?",
+        "    return false unless participants.include?(student)",
+        "",
+        "    true",
+        "  end",
+        "",
+        "  def session_summary",
+        "    summary.presence || { \"answered\" => 0, \"most_missed\" => [] }",
+        "  end",
+        "",
+        "  # Stats derived from the stored summary snapshot, for history pages (#78).",
+        "  def summary_answered_count",
+        "    session_summary[\"answered\"].to_i",
+        "  end",
+        "",
+        "  def summary_participant_count",
+        "    session_summary[\"participant_count\"].to_i",
+        "  end",
+        "",
+        "  def summary_correct_count",
+        "    session_summary.fetch(\"questions\", []).sum { |question| question[\"correct\"].to_i }",
+        "  end",
+        "",
+        "  # Whole-percent correct of first attempts, or nil when nobody answered.",
+        "  def summary_accuracy_percentage",
+        "    return nil if summary_answered_count.zero?",
+        "",
+        "    (summary_correct_count * 100.0 / summary_answered_count).round",
+        "  end",
+        "",
+        "  def summary_most_missed_question",
+        "    session_summary.fetch(\"most_missed\", []).first",
+        "  end",
+        "",
+        "  def ordered_questions",
+        "    question_set.questions.order(:number)",
+        "  end",
+        "",
+        "  def student_participants",
+        "    if course",
+        "      course.students.where(id: participants.select(:id))",
+        "    else",
+        "      participants.where(role: \"student\")",
+        "    end",
+        "  end",
+        "",
+        "  def current_question_for(student)",
+        "    done = responses.where(user_id: student.id, correct: true).select(:question_id)",
+        "    ordered_questions.where.not(id: done).first",
+        "  end",
+        "",
+        "  def submit_response(student, question, choice)",
+        "    return :ended if ended?",
+        "    return :not_participant unless participants.include?(student)",
+        "    return :not_student unless student.role == \"student\"",
+        "    return :invalid_question unless question_set.questions.include?(question)",
+        "    return :invalid_choice unless question.choices.include?(choice)",
+        "",
+        "    response = Response.create!(",
+        "      session: self,",
+        "      user: student,",
+        "      question: question,",
+        "      choice: choice,",
+        "      correct: choice.correct",
+        "    )",
+        "    response",
+        "  end",
+        "",
+        "  private",
+        "",
+        "  # #32: counts each student's FIRST attempt per question, so getting it right",
+        "  # later doesn't hide what the class got wrong the first time.",
+        "",
+        "  def build_summary",
+        "    first_attempts = responses.order(:created_at, :id)",
+        "                    .group_by { |response| [ response.user_id, response.question_id ] }",
+        "                    .values.map(&:first)",
+        "    by_question = first_attempts.group_by(&:question_id)",
+        "",
+        "    questions = ordered_questions.includes(:choices).map do |question|",
+        "      question_responses = by_question.fetch(question.id, [])",
+        "      correct = question_responses.count(&:correct)",
+        "",
+        "    {",
+        "      \"question_id\" => question.id,",
+        "        \"number\" => question.number,",
+        "        \"body\" => question.body,",
+        "        \"answered\" => question_responses.size,",
+        "        \"correct\" => correct,",
+        "        \"missed\" => question_responses.size - correct,",
+        "        \"choices\" => question.choices.sort_by(&:id).map do |choice|",
+        "          {",
+        "            \"body\" => choice.body,",
+        "            \"correct\" => choice.correct,",
+        "            \"count\" => question_responses.count { |response| response.choice_id == choice.id }",
+        "          }",
+        "        end",
+        "      }",
+        "    end",
+        "",
+        "    most_missed = questions.select { |question| question[\"answered\"].positive? }",
+        "                           .sort_by { |question| [ -question[\"missed\"], question[\"number\"].to_i ] }",
+        "",
+        "    {",
+        "      \"answered\" => first_attempts.size,",
+        "      \"participant_count\" => student_participants.count,",
+        "      \"questions\" => questions,",
+        "      \"most_missed\" => most_missed.map { |question| question.slice(\"question_id\", \"number\", \"body\", \"answered\", \"missed\") }",
+        "    }",
+        "  end",
+        "",
+        "  def question_set_must_be_in_course",
+        "    return if question_set.nil? || course.question_sets.include?(question_set)",
+        "",
+        "    errors.add(:question_set, \"is not part of this course\")",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        2,
+        null,
+        2,
+        2,
+        2,
+        2,
+        null,
+        null,
+        null,
+        2,
+        2,
+        null,
+        2,
+        2,
+        2,
+        2,
+        2,
+        null,
+        2,
+        21,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        2,
+        30,
+        30,
+        30,
+        null,
+        null,
+        null,
+        2,
+        240,
+        null,
+        null,
+        2,
+        509,
+        null,
+        null,
+        null,
+        2,
+        51,
+        null,
+        50,
+        50,
+        null,
+        null,
+        null,
+        null,
+        2,
+        101,
+        100,
+        null,
+        97,
+        97,
+        null,
+        null,
+        2,
+        5,
+        4,
+        3,
+        1,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        2,
+        2,
+        1,
+        null,
+        1,
+        null,
+        null,
+        2,
+        182,
+        null,
+        null,
+        null,
+        2,
+        64,
+        null,
+        null,
+        2,
+        8,
+        null,
+        null,
+        2,
+        64,
+        null,
+        null,
+        null,
+        2,
+        25,
+        null,
+        24,
+        null,
+        null,
+        2,
+        9,
+        null,
+        null,
+        2,
+        265,
+        null,
+        null,
+        2,
+        86,
+        45,
+        null,
+        41,
+        null,
+        null,
+        null,
+        2,
+        169,
+        169,
+        null,
+        null,
+        2,
+        42,
+        41,
+        35,
+        31,
+        30,
+        null,
+        26,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        26,
+        null,
+        null,
+        2,
+        null,
+        null,
+        null,
+        null,
+        2,
+        50,
+        29,
+        null,
+        50,
+        null,
+        50,
+        66,
+        66,
+        null,
+        null,
+        66,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        110,
+        null,
+        62,
+        null,
+        null,
+        null,
+        null,
+        null,
+        116,
+        20,
+        null,
+        null,
+        50,
+        null,
+        null,
+        20,
+        null,
+        null,
+        null,
+        2,
+        100,
+        null,
+        1,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 90,
+      "missed_lines": 0,
+      "omitted_lines": 105,
+      "total_lines": 90
+    },
+    "app/models/user.rb": {
+      "source": [
+        "class User < ActiveRecord::Base",
+        "  # validations: false keeps existing User specs working; login still uses authenticate",
+        "  # when password_digest is present.",
+        "  has_secure_password validations: false",
+        "",
+        "  ROLES = %w[instructor ta student].freeze",
+        "",
+        "  has_many :sessions, foreign_key: \"host_id\", dependent: :destroy",
+        "  has_many :question_sets, foreign_key: \"owner_id\", dependent: :destroy",
+        "  has_many :responses, dependent: :destroy",
+        "  has_and_belongs_to_many :joined_sessions,",
+        "                          class_name: \"Session\",",
+        "                          join_table: \"session_participants\",",
+        "                          association_foreign_key: \"session_id\"",
+        "  has_many :course_memberships, dependent: :destroy",
+        "  has_many :courses, through: :course_memberships",
+        "  has_many :owned_courses, class_name: \"Course\", foreign_key: :owner_id,",
+        "                          inverse_of: :owner, dependent: :destroy",
+        "",
+        "",
+        "  # \"John@TAMU.edu \" and \"john@tamu.edu\" are the same account, for sign-up and login.",
+        "  normalizes :email, with: ->(email) { email.strip.downcase }",
+        "",
+        "  validates :name, presence: true",
+        "  validates :email, presence: true,",
+        "                    uniqueness: { case_sensitive: false },",
+        "                    format: { with: URI::MailTo::EMAIL_REGEXP }",
+        "  validates :role, presence: true, inclusion: { in: ROLES }",
+        "",
+        "  # #62 additional rules when ppl signup through the form",
+        "  # (save with `context: :registration`). Accounts made in seeds and tests skip these.",
+        "",
+        "  validates :password, presence: true, length: { minimum: 8 }, confirmation: true, on: :registration",
+        "  validates :password_confirmation, presence: true, on: :registration",
+        "",
+        "  def role?",
+        "    self.role",
+        "  end",
+        "",
+        "  def can_manage_sets?",
+        "    self.role == \"instructor\"",
+        "  end",
+        "",
+        "  def can_create_courses?",
+        "    self.role == \"instructor\"",
+        "  end",
+        "",
+        "  def taught_courses",
+        "    courses.where(course_memberships: { role: \"instructor\" })",
+        "  end",
+        "",
+        "  def can_give_live_feedback?",
+        "    self.role == \"instructor\" || self.role == \"ta\"",
+        "  end",
+        "",
+        "  def struggling?(session)",
+        "    return false if session.ended?",
+        "",
+        "    current_question = session.current_question_for(self)",
+        "    return false if current_question.nil?",
+        "    responses = session.responses.where(user_id: self.id, question_id: current_question.id)",
+        "    return false if responses.empty?",
+        "",
+        "    responses.last.correct == false",
+        "  end",
+        "end"
+      ],
+      "lines": [
+        2,
+        null,
+        null,
+        2,
+        null,
+        2,
+        null,
+        2,
+        2,
+        2,
+        2,
+        null,
+        null,
+        null,
+        2,
+        2,
+        2,
+        null,
+        null,
+        null,
+        null,
+        2927,
+        null,
+        2,
+        2,
+        null,
+        null,
+        2,
+        null,
+        null,
+        null,
+        null,
+        2,
+        2,
+        null,
+        2,
+        1,
+        null,
+        null,
+        2,
+        857,
+        null,
+        null,
+        2,
+        176,
+        null,
+        null,
+        2,
+        103,
+        null,
+        null,
+        2,
+        94,
+        null,
+        null,
+        2,
+        39,
+        null,
+        38,
+        38,
+        36,
+        36,
+        null,
+        8,
+        null,
+        null
+      ],
+      "lines_covered_percent": 100.0,
+      "covered_lines": 33,
+      "missed_lines": 0,
+      "omitted_lines": 33,
+      "total_lines": 33
+    }
+  },
+  "groups": {
+    "Controllers": {
+      "lines": {
+        "covered": 323,
+        "missed": 3,
+        "omitted": 263,
+        "total": 326,
+        "percent": 99.079754601227,
+        "strength": 26.374233128834355
+      },
+      "files": [
+        "app/controllers/application_controller.rb",
+        "app/controllers/courses_controller.rb",
+        "app/controllers/feedbacks_controller.rb",
+        "app/controllers/logins_controller.rb",
+        "app/controllers/question_sets_controller.rb",
+        "app/controllers/questions_controller.rb",
+        "app/controllers/registrations_controller.rb",
+        "app/controllers/responses_controller.rb",
+        "app/controllers/sessions_controller.rb"
+      ]
+    },
+    "Helpers": {
+      "lines": {
+        "covered": 4,
+        "missed": 0,
+        "omitted": 4,
+        "total": 4,
+        "percent": 100.0,
+        "strength": 26.0
+      },
+      "files": [
+        "app/helpers/application_helper.rb",
+        "app/helpers/courses_helper.rb"
+      ]
+    },
+    "Jobs": {
+      "lines": {
+        "covered": 0,
+        "missed": 1,
+        "omitted": 6,
+        "total": 1,
+        "percent": 0.0,
+        "strength": 0.0
+      },
+      "files": [
+        "app/jobs/application_job.rb"
+      ]
+    },
+    "Mailers": {
+      "lines": {
+        "covered": 0,
+        "missed": 3,
+        "omitted": 1,
+        "total": 3,
+        "percent": 0.0,
+        "strength": 0.0
+      },
+      "files": [
+        "app/mailers/application_mailer.rb"
+      ]
+    },
+    "Models": {
+      "lines": {
+        "covered": 242,
+        "missed": 0,
+        "omitted": 220,
+        "total": 242,
+        "percent": 100.0,
+        "strength": 51.82231404958678
+      },
+      "files": [
+        "app/models/application_record.rb",
+        "app/models/choice.rb",
+        "app/models/course.rb",
+        "app/models/course_membership.rb",
+        "app/models/feedback.rb",
+        "app/models/question.rb",
+        "app/models/question_set.rb",
+        "app/models/response.rb",
+        "app/models/session.rb",
+        "app/models/user.rb"
+      ]
+    }
+  },
+  "errors": {},
+  "history": [
+    {
+      "created_at": "2026-12-04T18:12:41Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "36cf6b2df95b2342177db1892fd7c80d7ba296c8",
+      "totals": {
+        "line": 83.3
+      },
+      "groups": {
+        "Controllers": {
+          "line": 72.93
+        },
+        "Helpers": {
+          "line": 75.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 96.94
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 27.27
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 76.47
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 87.5
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 88.33
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 66.66
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 91.37
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 81.81
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-04T18:16:20Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "36cf6b2df95b2342177db1892fd7c80d7ba296c8",
+      "totals": {
+        "line": 88.46
+      },
+      "groups": {
+        "Controllers": {
+          "line": 81.95
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 97.37
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 77.27
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 88.23
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 87.5
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 88.33
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 93.1
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 81.81
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T05:36:23Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "2357be5803f934b29e04f5b9a5c007c661c6d1b0",
+      "totals": {
+        "line": 83.0
+      },
+      "groups": {
+        "Controllers": {
+          "line": 72.84
+        },
+        "Helpers": {
+          "line": 75.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 96.78
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 35.93
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 76.47
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 87.5
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 88.33
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 66.66
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 90.32
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 83.33
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T07:10:04Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "8d48332ce6c1e3c8572fba693a49dd96895967e5",
+      "totals": {
+        "line": 27.63
+      },
+      "groups": {
+        "Controllers": {
+          "line": 0.0
+        },
+        "Helpers": {
+          "line": 75.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 60.81
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 0.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 66.66
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 85.71
+        },
+        "app/models/course.rb": {
+          "line": 54.38
+        },
+        "app/models/course_membership.rb": {
+          "line": 0.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 85.71
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 77.77
+        },
+        "app/models/session.rb": {
+          "line": 49.47
+        },
+        "app/models/user.rb": {
+          "line": 66.66
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T07:22:29Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "8d48332ce6c1e3c8572fba693a49dd96895967e5",
+      "totals": {
+        "line": 18.9
+      },
+      "groups": {
+        "Controllers": {
+          "line": 15.82
+        },
+        "Helpers": {
+          "line": 75.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 22.04
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 0.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 66.66
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 85.71
+        },
+        "app/models/course.rb": {
+          "line": 0.0
+        },
+        "app/models/course_membership.rb": {
+          "line": 0.0
+        },
+        "app/models/feedback.rb": {
+          "line": 0.0
+        },
+        "app/models/question.rb": {
+          "line": 92.85
+        },
+        "app/models/question_set.rb": {
+          "line": 83.33
+        },
+        "app/models/response.rb": {
+          "line": 0.0
+        },
+        "app/models/session.rb": {
+          "line": 0.0
+        },
+        "app/models/user.rb": {
+          "line": 69.69
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T07:26:38Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "8d48332ce6c1e3c8572fba693a49dd96895967e5",
+      "totals": {
+        "line": 18.9
+      },
+      "groups": {
+        "Controllers": {
+          "line": 15.82
+        },
+        "Helpers": {
+          "line": 75.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 22.04
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 0.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 66.66
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 85.71
+        },
+        "app/models/course.rb": {
+          "line": 0.0
+        },
+        "app/models/course_membership.rb": {
+          "line": 0.0
+        },
+        "app/models/feedback.rb": {
+          "line": 0.0
+        },
+        "app/models/question.rb": {
+          "line": 92.85
+        },
+        "app/models/question_set.rb": {
+          "line": 83.33
+        },
+        "app/models/response.rb": {
+          "line": 0.0
+        },
+        "app/models/session.rb": {
+          "line": 0.0
+        },
+        "app/models/user.rb": {
+          "line": 69.69
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T07:30:51Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "8d48332ce6c1e3c8572fba693a49dd96895967e5",
+      "totals": {
+        "line": 39.81
+      },
+      "groups": {
+        "Controllers": {
+          "line": 24.91
+        },
+        "Helpers": {
+          "line": 75.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 57.95
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 87.69
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 0.0
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 0.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 66.66
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 85.71
+        },
+        "app/models/course.rb": {
+          "line": 71.92
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 0.0
+        },
+        "app/models/question.rb": {
+          "line": 85.71
+        },
+        "app/models/question_set.rb": {
+          "line": 83.33
+        },
+        "app/models/response.rb": {
+          "line": 0.0
+        },
+        "app/models/session.rb": {
+          "line": 42.1
+        },
+        "app/models/user.rb": {
+          "line": 75.75
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T07:31:10Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "8d48332ce6c1e3c8572fba693a49dd96895967e5",
+      "totals": {
+        "line": 98.54
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.32
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 99.18
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 96.49
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T08:03:18Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "8d48332ce6c1e3c8572fba693a49dd96895967e5",
+      "totals": {
+        "line": 98.9
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.32
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 100.0
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 100.0
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T08:06:57Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "8d48332ce6c1e3c8572fba693a49dd96895967e5",
+      "totals": {
+        "line": 98.9
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.32
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 100.0
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 100.0
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T20:02:53Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "006205f39aea1fc4bbe6c28f0d145aefca7ff08b",
+      "totals": {
+        "line": 98.58
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.36
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 99.16
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 96.49
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T20:03:13Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "006205f39aea1fc4bbe6c28f0d145aefca7ff08b",
+      "totals": {
+        "line": 98.93
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.36
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 100.0
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 100.0
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T20:28:25Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "006205f39aea1fc4bbe6c28f0d145aefca7ff08b",
+      "totals": {
+        "line": 98.43
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.07
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 99.17
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 97.87
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 96.49
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T20:28:41Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "006205f39aea1fc4bbe6c28f0d145aefca7ff08b",
+      "totals": {
+        "line": 98.78
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.07
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 100.0
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 97.87
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 100.0
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T20:38:39Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "1d0985786696c08919048ecfe87dba3bccc8d844",
+      "totals": {
+        "line": 98.63
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.07
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 99.6
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 97.87
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 100.0
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 99.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-05T20:39:01Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "1d0985786696c08919048ecfe87dba3bccc8d844",
+      "totals": {
+        "line": 98.78
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.07
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 100.0
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 97.87
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 100.0
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    }
+  ]
+}

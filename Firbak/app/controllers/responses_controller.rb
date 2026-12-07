@@ -17,7 +17,7 @@ class ResponsesController < ApplicationController
      @response = @session.submit_response(current_user, @question, @choice)
 
      case @response
-     # The result and feedback now stay on the page itself, so take the feedback out of the flash message to avoid showing it twice. 
+     # The result and feedback now stay on the page itself, so take the feedback out of the flash message to avoid showing it twice.
      when Response
        redirect_to session_path(@session)
      when :ended
@@ -26,12 +26,8 @@ class ResponsesController < ApplicationController
        redirect_to session_path(@session), alert: "You are not a participant in this session."
      when :not_student
        redirect_to session_path(@session), alert: "Only students can submit answers."
-     when :not_recipient
-       redirect_to session_path(@session), alert: "Only students can receive feedback."
-     when :invalid_question, :invalid_choice
-       redirect_to session_path(@session), alert: "Invalid question or choice."
      else
-       redirect_to session_path(@session), alert: "An error has occurred, please try again later."
+       redirect_to session_path(@session), alert: "Invalid question or choice."
      end
    end
 
@@ -40,4 +36,4 @@ class ResponsesController < ApplicationController
    def set_session
      @session = Session.find(params[:session_id])
    end
- end
+end

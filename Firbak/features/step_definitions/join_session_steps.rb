@@ -15,6 +15,10 @@
 #     "Invalid session code"
 #   - ended session with a valid code: flashes "Session has ended"
 
+Given("{string} is not in the course for the session {string}") do |name, code|
+  Session.find_by!(code: code).course.remove_member(User.find_by!(name: name))
+end
+
 When("I join the session with code {string}") do |code|
   visit join_session_path
   fill_in "Session code", with: code

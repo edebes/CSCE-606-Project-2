@@ -7,7 +7,5 @@
   <% if course.instructor?(current_user) %>
     <p class="muted">Join code: <strong class="course-code"><%= course.code %></strong></p>
     <%= render "courses/roster", course: course %>
-  <% else %>
-    <%= render "courses/progress", course: course %>
   <% end %>
 </article>

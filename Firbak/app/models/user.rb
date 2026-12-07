@@ -30,14 +30,14 @@ class User < ActiveRecord::Base
   # #62 additional rules when ppl signup through the form
   # (save with `context: :registration`). Accounts made in seeds and tests skip these.
 
-  validates :password, presence: true, length: {minimum: 8}, confirmation: true, on: :registration
+  validates :password, presence: true, length: { minimum: 8 }, confirmation: true, on: :registration
   validates :password_confirmation, presence: true, on: :registration
 
-  def role?()
+  def role?
     self.role
   end
 
-  def can_manage_sets?()
+  def can_manage_sets?
     self.role == "instructor"
   end
 
@@ -49,7 +49,7 @@ class User < ActiveRecord::Base
     courses.where(course_memberships: { role: "instructor" })
   end
 
-  def can_give_live_feedback?()
+  def can_give_live_feedback?
     self.role == "instructor" || self.role == "ta"
   end
 
@@ -61,6 +61,6 @@ class User < ActiveRecord::Base
     responses = session.responses.where(user_id: self.id, question_id: current_question.id)
     return false if responses.empty?
 
-    return responses.last.correct == false
+    responses.last.correct == false
   end
 end

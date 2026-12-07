@@ -1,3 +1,12 @@
+<% if feedback.errors.any? %>
+  <div class="form-errors" role="alert">
+    <ul>
+      <% feedback.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  </div>
+<% end %>
 <%= form_with model: feedback,
               url: session_send_feedback_path(
                 @session,

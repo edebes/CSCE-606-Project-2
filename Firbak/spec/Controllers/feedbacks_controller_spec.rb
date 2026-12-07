@@ -133,6 +133,17 @@ RSpec.describe FeedbacksController, type: :controller do
       expect(response).to redirect_to(session_path(live_session))
       expect(flash[:alert]).to eq("Session has ended")
     end
+
+    it "shows the form again when the feedback is blank" do
+      params = feedback_params.merge(feedback: { content: "" })
+
+      expect do
+        post :send_feedback, params: params
+      end.not_to change(Feedback, :count)
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(response.body).to include("Content can&#39;t be blank")
+    end
   end
 
   private

@@ -9,6 +9,7 @@ class Session < ApplicationRecord
                           join_table: "session_participants",
                           association_foreign_key: "user_id"
   has_many :responses, dependent: :destroy
+  has_many :feedbacks, dependent: :destroy
 
   validates :question_set_id, presence: true
   validates :host_id, presence: true
@@ -85,6 +86,30 @@ class Session < ApplicationRecord
     summary.presence || { "answered" => 0, "most_missed" => [] }
   end
 
+  # Stats derived from the stored summary snapshot, for history pages (#78).
+  def summary_answered_count
+    session_summary["answered"].to_i
+  end
+
+  def summary_participant_count
+    session_summary["participant_count"].to_i
+  end
+
+  def summary_correct_count
+    session_summary.fetch("questions", []).sum { |question| question["correct"].to_i }
+  end
+
+  # Whole-percent correct of first attempts, or nil when nobody answered.
+  def summary_accuracy_percentage
+    return nil if summary_answered_count.zero?
+
+    (summary_correct_count * 100.0 / summary_answered_count).round
+  end
+
+  def summary_most_missed_question
+    session_summary.fetch("most_missed", []).first
+  end
+
   def ordered_questions
     question_set.questions.order(:number)
   end
@@ -119,25 +144,14 @@ class Session < ApplicationRecord
     response
   end
 
-  def progress_for(student)
-    total_questions = question_set.questions.count
-    answered_questions = responses.where(user_id: student.id, correct: true).distinct.count(:question_id)
-    {
-      total_questions: total_questions,
-      answered_questions: answered_questions,
-      progress_percentage: total_questions.zero? ? 0 : (answered_questions.to_f / total_questions * 100).round(2)
-    }
-  end
-
   private
 
   # #32: counts each student's FIRST attempt per question, so getting it right
   # later doesn't hide what the class got wrong the first time.
 
   def build_summary
-
     first_attempts = responses.order(:created_at, :id)
-                    .group_by{ |response| [response.user_id, response.question_id] }
+                    .group_by { |response| [ response.user_id, response.question_id ] }
                     .values.map(&:first)
     by_question = first_attempts.group_by(&:question_id)
 
@@ -179,4 +193,3 @@ class Session < ApplicationRecord
     errors.add(:question_set, "is not part of this course")
   end
 end
-

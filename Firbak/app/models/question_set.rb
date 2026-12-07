@@ -6,7 +6,12 @@ class QuestionSet < ActiveRecord::Base
   has_many :sessions, dependent: :destroy
   has_many :questions, dependent: :destroy
   has_and_belongs_to_many :courses
-  belongs_to :owner, class_name: 'User'
+  belongs_to :owner, class_name: "User"
+  accepts_nested_attributes_for :questions, reject_if: ->(a) { a[:body].blank? }
+
+  def live_session?
+    sessions.where(status: "active").exists?
+  end
 
   def add_question(question)
     questions.create(question)

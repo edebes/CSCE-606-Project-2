@@ -7,9 +7,15 @@
         <h1>Question sets</h1>
         <p class="lede">Launch an in-class session from a prepared set, or edit a set’s title.</p>
       </div>
-      <%= link_to "Join a session", join_session_path, class: "btn-secondary" %>
+      <div class="actions actions-tight">
+        <% if current_user.can_manage_sets? %>
+          <%= link_to "Past sessions", session_history_path, class: "btn-ghost" %>
+        <% end %>
+        <%= link_to "Join a session", join_session_path, class: "btn-secondary" %>
+      </div>
     </div>
-
+    <%= link_to "Create a new Question Set", new_question_set_path%>
+    <br><br>
     <% if @question_sets.any? %>
       <div class="table-wrap">
         <table>
@@ -28,20 +34,29 @@
                 <td><strong><%= question_set.title %></strong></td>
                 <td><%= pluralize(question_set.questions.count, "question") %></td>
                 <td>
-                  <%= form_with url: launch_session_question_set_path(question_set), method: :post, local: true, class: "inline-form actions-tight" do %>
-                    <% if set_courses.any? %>
+                  <% if set_courses.any? %>
+                    <%= form_with url: launch_session_question_set_path(question_set), method: :post, local: true, class: "inline-form actions-tight" do %>
                       <div>
                         <%= label_tag :course_id, "Course", class: "visually-hidden" %>
                         <%= select_tag :course_id,
-                                       options_from_collection_for_select(set_courses, :id, :name),
-                                       include_blank: "No course" %>
+                                       options_from_collection_for_select(set_courses, :id, :name) %>
                       </div>
+                      <%= submit_tag "Start session", class: "btn-secondary" %>
                     <% end %>
-                    <%= submit_tag "Start session", class: "btn-secondary" %>
+                  <% else %>
+                    <span class="muted">Add this set to a course to start a session</span>
                   <% end %>
                 </td>
                 <td>
-                  <%= link_to "Edit", edit_question_set_path(question_set), class: "btn-ghost" %>
+                  <div class="actions actions-tight">
+                    <% if current_user.can_manage_sets? %>
+                      <%= link_to "History", session_history_path(anchor: dom_id(question_set, :history)), class: "btn-ghost" %>
+                    <% end %>
+                    <%= link_to "Edit", edit_question_set_path(question_set), class: "btn-ghost" %>
+                    <%= button_to "Delete", question_set_path(question_set), method: :delete,
+                                  class: "btn-ghost", form_class: "inline-form",
+                                  form: { data: { turbo_confirm: "Delete \"#{question_set.title}\" with its questions and past sessions?" } } %>
+                  </div>
                 </td>
               </tr>
             <% end %>
