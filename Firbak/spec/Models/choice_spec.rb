@@ -4,6 +4,7 @@ require 'rails_helper'
 
 RSpec.describe Choice, type: :model do
   before(:all) do
+    # Make question set owner, question set, and questions for question set
     owner = User.find_or_create_by!(email: "choice.owner@tamu.edu") do |u|
       u.name = "Choice Owner"
       u.role = "instructor"
@@ -12,10 +13,10 @@ RSpec.describe Choice, type: :model do
     question = Question.find_by(body: '2 x 3 = ?', number: 1)
     question ||= Question.create!(body: '2 x 3 = ?', number: 1, question_set: set)
 
+    # Create answer choices for question
     if described_class.where(body: '6').empty?
       described_class.create(body: '6', correct: true, question: question)
     end
-
     if described_class.where(body: '5').empty?
       described_class.create(body: '5', correct: false, question: question, feedback: 'You added instead of multiplied')
     end

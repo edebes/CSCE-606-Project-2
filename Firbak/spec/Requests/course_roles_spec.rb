@@ -1,23 +1,29 @@
 require "rails_helper"
 
 RSpec.describe "Course role management", type: :request do
+  # Create owner, another instructor in the course, and outsider instructor not in the course
   let(:owner) { User.create!(name: "Anne", email: "anne@example.com", role: "instructor", password: "password123") }
   let(:instructor) { User.create!(name: "Iris", email: "iris@example.com", role: "instructor", password: "password123") }
   let(:outside_instructor) do
     User.create!(name: "Omar", email: "omar@example.com", role: "instructor", password: "password123")
   end
+
+  # Create 2 students in the course and the course itself
   let(:student) { User.create!(name: "Alice", email: "alice@example.com", role: "student", password: "password123") }
   let(:other_student) { User.create!(name: "Bob", email: "bob@example.com", role: "student", password: "password123") }
   let!(:course) { Course.create_for(owner, name: "CSCE 606") }
 
+  # Helper function signing in the provided user
   def sign_in(user)
     post login_path, params: { email: user.email, password: "password123" }
   end
 
+  # Helper function for creating PATCH request for updating role of provided user in provided course
   def change_role(course, user, role)
     patch "/courses/#{course.id}/members/#{user.id}", params: { role: role }
   end
 
+  # Make sure instructor and both students are members of the course
   before do
     course.add_member(instructor, "instructor")
     course.add_member(student, "student")

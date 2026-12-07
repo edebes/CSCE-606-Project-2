@@ -75,11 +75,14 @@ class Course < ApplicationRecord
         role_of(user) == "instructor"
     end
 
+    # Check to see if given user is a TA
     def ta?(user)
       role_of(user) == "ta"
     end
 
+    # Determine if specified user can give live feedback
     def user_can_give_live_feedback?(user)
+      # TAs and instructors can provide live feedback
       instructor?(user) || ta?(user)
     end
 
