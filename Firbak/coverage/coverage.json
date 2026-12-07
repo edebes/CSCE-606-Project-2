@@ -9,9 +9,9 @@
       "RSpec"
     ],
     "project_name": "Firbak",
-    "timestamp": "2026-12-06T21:47:28.738-06:00",
+    "timestamp": "2026-12-06T22:36:29.354-06:00",
     "root": "/home/eric_debes/CSCE 606/CSCE-606-Project-2/Firbak",
-    "commit": "c661b5ec5b0d0ec05cbff69c69d825a9968c8c5d",
+    "commit": "0a51e0ab0e3970f21abc52113d4383955a87869f",
     "primary_coverage": "line",
     "line_coverage": true,
     "branch_coverage": false,
@@ -4241,6 +4241,198 @@
       "created_at": "2026-12-07T03:47:28Z",
       "branch": "feature/code-cleanup-83",
       "commit": "c661b5ec5b0d0ec05cbff69c69d825a9968c8c5d",
+      "totals": {
+        "line": 98.95
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.38
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 100.0
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 100.0
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-07T04:35:55Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "0a51e0ab0e3970f21abc52113d4383955a87869f",
+      "totals": {
+        "line": 98.61
+      },
+      "groups": {
+        "Controllers": {
+          "line": 99.38
+        },
+        "Helpers": {
+          "line": 100.0
+        },
+        "Jobs": {
+          "line": 0.0
+        },
+        "Mailers": {
+          "line": 0.0
+        },
+        "Models": {
+          "line": 99.17
+        }
+      },
+      "files": {
+        "app/controllers/application_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/courses_controller.rb": {
+          "line": 97.5
+        },
+        "app/controllers/feedbacks_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/logins_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/question_sets_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/questions_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/registrations_controller.rb": {
+          "line": 100.0
+        },
+        "app/controllers/responses_controller.rb": {
+          "line": 95.45
+        },
+        "app/controllers/sessions_controller.rb": {
+          "line": 100.0
+        },
+        "app/helpers/application_helper.rb": {
+          "line": 100.0
+        },
+        "app/helpers/courses_helper.rb": {
+          "line": 100.0
+        },
+        "app/jobs/application_job.rb": {
+          "line": 0.0
+        },
+        "app/mailers/application_mailer.rb": {
+          "line": 0.0
+        },
+        "app/models/application_record.rb": {
+          "line": 100.0
+        },
+        "app/models/choice.rb": {
+          "line": 100.0
+        },
+        "app/models/course.rb": {
+          "line": 96.49
+        },
+        "app/models/course_membership.rb": {
+          "line": 100.0
+        },
+        "app/models/feedback.rb": {
+          "line": 100.0
+        },
+        "app/models/question.rb": {
+          "line": 100.0
+        },
+        "app/models/question_set.rb": {
+          "line": 100.0
+        },
+        "app/models/response.rb": {
+          "line": 100.0
+        },
+        "app/models/session.rb": {
+          "line": 100.0
+        },
+        "app/models/user.rb": {
+          "line": 100.0
+        }
+      }
+    },
+    {
+      "created_at": "2026-12-07T04:36:29Z",
+      "branch": "feature/code-cleanup-83",
+      "commit": "0a51e0ab0e3970f21abc52113d4383955a87869f",
       "totals": {
         "line": 98.95
       },
