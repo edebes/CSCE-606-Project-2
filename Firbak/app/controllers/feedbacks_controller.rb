@@ -58,12 +58,12 @@ class FeedbacksController < ApplicationController
     @session = Session.find(params[:session_id])
   end
 
-    # Helper method to set recipient from passed "to" parameter
+  # Helper method to set recipient from passed "to" parameter
   def set_recipient
     @recipient = User.find(params[:to])
   end
 
-    # Confirms that recipient of feedback is an active user in the session
+  # Confirms that recipient of feedback is an active user in the session
   def authorize_feedback_recipient!
     return if @session.participants.exists?(id: @recipient.id)
 

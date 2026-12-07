@@ -10,7 +10,7 @@ class Course < ApplicationRecord
     has_many :course_memberships, dependent: :destroy
     has_many :members, through: :course_memberships, source: :user
     # Deleting a course keeps its past sessions (course_id becomes nil) so summaries aren't lost.
-    has_many :sessions, dependent: :nullify 
+    has_many :sessions, dependent: :nullify
     has_and_belongs_to_many :question_sets
 
     has_many :instructors, -> { where(course_memberships: { role: "instructor" }) },
@@ -85,7 +85,7 @@ class Course < ApplicationRecord
 
     # Determine if specified user can give live feedback
     def user_can_give_live_feedback?(user)
-        # TAs and instructors can provide live feedback
+      # TAs and instructors can provide live feedback
       instructor?(user) || ta?(user)
     end
 

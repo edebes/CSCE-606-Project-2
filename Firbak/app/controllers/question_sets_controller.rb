@@ -117,7 +117,7 @@ class QuestionSetsController < ApplicationController
     redirect_to question_sets_path, alert: "You are not authorized to do that"
   end
 
-  # Instructors can only add or remove courses they teach. Links to other instructors' courses aren't 
+  # Instructors can only add or remove courses they teach. Links to other instructors' courses aren't
   # in the checkboxes, so they're kept here instead of being dropped from the set.
   def question_set_params
     permitted = params.require(:question_set).permit(:title, course_ids: [])
