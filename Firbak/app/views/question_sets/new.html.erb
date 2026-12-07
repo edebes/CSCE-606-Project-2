@@ -10,8 +10,9 @@
 
 
 <%= form_with model: @question_set, url: question_sets_path, method: :post, local: true do |f| %>
-    
+  <%# Only take title so question set object can be created %>
   <%= f.text_field :title %>
+  <%# Owner required for creating a new question set %>
   <%= f.hidden_field :owner, value: current_user %>
   
   <%= f.submit %>

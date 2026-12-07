@@ -1,5 +1,6 @@
 <h1>New Question</h1>
 
+<%# Error display if needed %>
 <%= form_with model: [@question_set, @question] do |form| %>
   <% if @question.errors.any? %>
     <div>
@@ -10,6 +11,7 @@
   <% end %>
 
   <div>
+    <%# Creating the Question body %>
     <%= form.label :body %>
     <%= form.text_field :body %>
   </div>
@@ -25,6 +27,7 @@
       </tr>
     </thead>
     <tbody>
+      <%# Required fields for Question/Choice creation %>
       <%= form.fields_for :choices  do |choice_form| %>
         <tr>
           <td><%= choice_form.text_field :body %></td>
