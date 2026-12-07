@@ -16,6 +16,17 @@ When("I log in as {string}") do |email|
   click_button "Log in"
 end
 
+When("I log in as {string} with the password {string}") do |email, password|
+  visit "/login"
+  fill_in "Email", with: email
+  fill_in "Password", with: password
+  click_button "Log in"
+end
+
+Then("I should be on the login page") do
+  expect(page).to have_current_path(login_path, ignore_query: true)
+end
+
 When("I log out") do
   click_button "Log out"
 end

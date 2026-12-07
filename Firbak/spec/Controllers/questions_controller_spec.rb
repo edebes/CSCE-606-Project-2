@@ -161,5 +161,15 @@ RSpec.describe QuestionsController, type: :controller do
       expect(response).to redirect_to(edit_question_set_path(question_set))
       expect(flash[:alert]).to eq("End this set's live session before deleting its questions")
     end
+
+    it "renumbers the questions after the deleted one" do
+      second = Question.create!(question_set: question_set, number: 2, body: "What is 4 * 4?")
+      third = Question.create!(question_set: question_set, number: 3, body: "What is 5 * 5?")
+
+      delete :destroy, params: { id: question.id }
+
+      expect(second.reload.number).to eq(1)
+      expect(third.reload.number).to eq(2)
+    end
   end
 end
