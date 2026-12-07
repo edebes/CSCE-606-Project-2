@@ -5,6 +5,7 @@ class Choice < ApplicationRecord
   belongs_to :question
   has_many :responses, dependent: :destroy
 
+  # Method to get feedback for this answer choice
   def feedback_for_selection
     self.feedback
   end

@@ -2,6 +2,7 @@
 
 <h1 class="feedback-form-header">Send Feedback to <%= @recipient.name.to_s %></h1>
 
+<%# Render actual feedback form for provided question %>
 <%= render "form", feedback: @feedback, question_number: @question %>
 
 <br>

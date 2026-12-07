@@ -1,11 +1,12 @@
 require "rails_helper"
 
 RSpec.describe FeedbacksController, type: :controller do
-  render_views
+  render
 
+  # Define all test-wide variables
   let(:instructor) { create_user(role: "instructor", name: "Anne") }
   let(:student) { create_user(role: "student", name: "John") }
-  let(:outsider) { create_user(role: "student", name: "Jane") }
+  let(:outsider) { create_user(role: "student", name: "Jane") } # Student who is not part of the course
   let(:question_set) { QuestionSet.create!(title: "Math", owner: instructor) }
   let(:question) do
     Question.create!(number: 1, body: "What is 2 + 2?", question_set: question_set)
@@ -17,11 +18,12 @@ RSpec.describe FeedbacksController, type: :controller do
       code: Session.generate_unique_code,
       status: "active"
     )
-    session.participants << student
+    session.participants << student # Make sure student is active participant
     session
   end
 
   before do
+    # Make sure instructor is active user
     session[:user_id] = instructor.id
   end
 
@@ -51,7 +53,7 @@ RSpec.describe FeedbacksController, type: :controller do
     it "redirects when the question number does not exist" do
       get :new, params: {
         session_id: live_session.id,
-        question: 999,
+        question: 999, # Invalid question number
         to: student.id
       }
 
@@ -63,7 +65,7 @@ RSpec.describe FeedbacksController, type: :controller do
       get :new, params: {
         session_id: live_session.id,
         question: question.number,
-        to: outsider.id
+        to: outsider.id # The outsider student not in the course
       }
 
       expect(response).to redirect_to(session_path(live_session))
@@ -98,6 +100,7 @@ RSpec.describe FeedbacksController, type: :controller do
     end
 
     it "does not create feedback when the sender is not authorized" do
+      # Students cannot send feedback
       session[:user_id] = student.id
 
       expect do
@@ -109,6 +112,7 @@ RSpec.describe FeedbacksController, type: :controller do
     end
 
     it "does not create feedback for a recipient who is not in the session" do
+      # Make the outsider the recipient
       params = feedback_params.merge(to: outsider.id)
 
       expect do
@@ -144,6 +148,7 @@ RSpec.describe FeedbacksController, type: :controller do
 
   private
 
+  # Helper function to create user
   def create_user(role:, name:)
     free_id = User.maximum(:id).to_i + 1
     User.create!(
