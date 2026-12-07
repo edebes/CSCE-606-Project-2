@@ -3,6 +3,7 @@ class SessionsController < ApplicationController
 
   def show
     @session = Session.find(params[:id])
+    # TAs and non-host instructors in the session see the host view so they can monitor and give feedback.
     if @session.host_id == current_user.id || (@session.participants.include?(current_user) && (current_user.can_give_live_feedback? || @session.course&.user_can_give_live_feedback?(current_user)))
       @host_view = true
     elsif @session.participants.include?(current_user)
@@ -79,6 +80,7 @@ class SessionsController < ApplicationController
     @summary = @session.session_summary
   end
 
+  # If the host leaves, the session ends; anyone else just goes back to the join page.
   def leave
     @session = Session.find(params[:id])
     if @session.host_id == current_user.id

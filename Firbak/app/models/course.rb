@@ -1,6 +1,7 @@
 # Renamed to Course since Class might conflict as an object
 
 class Course < ApplicationRecord
+    # Excludes possible confusing characters: I, O, 1, 0
     CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".chars.freeze
     CODE_LENGTH = 6
 
@@ -8,7 +9,8 @@ class Course < ApplicationRecord
 
     has_many :course_memberships, dependent: :destroy
     has_many :members, through: :course_memberships, source: :user
-    has_many :sessions, dependent: :nullify
+    # Deleting a course keeps its past sessions (course_id becomes nil) so summaries aren't lost.
+    has_many :sessions, dependent: :nullify 
     has_and_belongs_to_many :question_sets
 
     has_many :instructors, -> { where(course_memberships: { role: "instructor" }) },
@@ -26,7 +28,7 @@ class Course < ApplicationRecord
     validates :code, presence: true, uniqueness: true
     validate :owner_must_be_instructor
 
-
+    # Adds the owner as an instructor member in the same save, so a course is never left without an instructor.
     def self.create_for(owner, attributes = {})
         course = new(attributes)
         course.owner = owner
@@ -42,6 +44,7 @@ class Course < ApplicationRecord
         end
     end
 
+    # The member's role comes from their account, not the form, so a student can't join as an instructor.
     def join(user, submitted_code)
         return :invalid_code if submitted_code.blank? || submitted_code.to_s.strip.upcase != code
         return :already_member if member?(user)
@@ -86,6 +89,7 @@ class Course < ApplicationRecord
       instructor?(user) || ta?(user)
     end
 
+    # Sorted by roles (instructors, TAs, students) first, then by name.
     def roster
         course_memberships.to_a.sort_by do |membership|
             [ CourseMembership::ROLES.index(membership.role), membership.user.name.downcase ]

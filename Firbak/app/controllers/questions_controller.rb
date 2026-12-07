@@ -16,6 +16,7 @@ class QuestionsController < ApplicationController
     if valid_question? && @question.save
       redirect_to edit_question_set_path(@question_set), notice: "Question created."
     else
+      # Pad back to 4 choice inputs so the form re-renders with all answer fields.
       (4 - @question.choices.size).times { @question.choices.build }
       render :new, status: :unprocessable_content
     end
@@ -42,6 +43,8 @@ class QuestionsController < ApplicationController
     end
 
     @question.destroy
+
+    # Renumber so the remaining questions stay 1..n (avoids "Question 2 of 1" for students).
     question_set.questions.order(:number).each.with_index(1) do |question, n|
       question.update_column(:number, n) unless question.number == n
     end
@@ -70,6 +73,7 @@ class QuestionsController < ApplicationController
   end
 
   def valid_question?
+    # Ignore choices being removed, since they won't exist after save.
     valid = @question.valid?
     unless @question.choices.reject(&:marked_for_destruction?).any?(&:correct)
       @question.errors.add(:base, "Each question must have a correct answer")

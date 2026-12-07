@@ -29,6 +29,7 @@
           </thead>
           <tbody>
             <% @question_sets.each do |question_set| %>
+              <%# Only courses you teach are offered, since you can't start a session in someone else's course. %>
               <% set_courses = question_set.courses.select { |c| @taught_course_ids.include?(c.id) } %>
               <tr>
                 <td><strong><%= question_set.title %></strong></td>

@@ -7,6 +7,7 @@ class ResponsesController < ApplicationController
        redirect_to session_path(@session), alert: "Session has ended."
        return
      end
+     # The question comes from the server, not params, so students can't answer ahead or out of order.
      @question = @session.current_question_for(current_user)
 
      unless @question

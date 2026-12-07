@@ -73,6 +73,7 @@
       <%= form.submit "Save question set", class: "btn-block" %>
     <% end %>
     <% @question_set.questions.each do |question| %>
+      <%# HTML forms can't be nested, so each Delete button submits one of these forms through its form= attribute. %>
       <%= form_with url: question_path(question), method: :delete, local: true, id: dom_id(question, :delete),
                     data: { turbo_confirm: "Delete the question \"#{question.body}\"?" } do %>
       <% end %>

@@ -122,6 +122,7 @@ class Session < ApplicationRecord
     end
   end
 
+  # A student moves on only after answering correctly; wrong answers keep them on the same question.
   def current_question_for(student)
     done = responses.where(user_id: student.id, correct: true).select(:question_id)
     ordered_questions.where.not(id: done).first
@@ -187,6 +188,7 @@ class Session < ApplicationRecord
     }
   end
 
+  # Stops a session from being started in a course that doesn't use its question set.
   def question_set_must_be_in_course
     return if question_set.nil? || course.question_sets.include?(question_set)
 
