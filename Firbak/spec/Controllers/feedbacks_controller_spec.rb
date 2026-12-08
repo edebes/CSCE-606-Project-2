@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe FeedbacksController, type: :controller do
-  render
+  render_views
 
   # Define all test-wide variables
   let(:instructor) { create_user(role: "instructor", name: "Anne") }

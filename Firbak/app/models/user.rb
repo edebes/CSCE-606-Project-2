@@ -45,6 +45,7 @@ class User < ActiveRecord::Base
     self.role == "instructor"
   end
 
+  # Uses the role in each course, not the account role, so a TA made instructor in a course counts here.
   def taught_courses
     courses.where(course_memberships: { role: "instructor" })
   end
@@ -53,6 +54,7 @@ class User < ActiveRecord::Base
     self.role == "instructor" || self.role == "ta"
   end
 
+  # Used when student's previous answer was incorrect (i.e., status is "Needs help").
   def struggling?(session)
     return false if session.ended?
 

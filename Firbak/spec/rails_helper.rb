@@ -1,3 +1,4 @@
+# Start coverage before Rails loads so app files are tracked.
 require 'simplecov'
 SimpleCov.start 'rails'
 

@@ -88,12 +88,12 @@ class QuestionSetsController < ApplicationController
       redirect_to question_sets_path and return
     end
 
-    # Checks if question set is part of a course so only course members can join
     if params[:course_id].blank?
       flash[:alert] = "Choose a course before starting a session"
       redirect_to question_sets_path and return
     end
 
+    # So that only a course's members can join, the course must be one you teach and must use this set.
     course = current_user.taught_courses.find_by(id: params[:course_id])
     unless course && @question_set.courses.include?(course)
       flash[:alert] = "That question set isn't part of that course"
@@ -117,6 +117,8 @@ class QuestionSetsController < ApplicationController
     redirect_to question_sets_path, alert: "You are not authorized to do that"
   end
 
+  # Instructors can only add or remove courses they teach. Links to other instructors' courses aren't
+  # in the checkboxes, so they're kept here instead of being dropped from the set.
   def question_set_params
     permitted = params.require(:question_set).permit(:title, course_ids: [])
     return permitted unless permitted.key?(:course_ids)
