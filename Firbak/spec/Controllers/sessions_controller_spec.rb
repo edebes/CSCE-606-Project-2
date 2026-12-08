@@ -350,6 +350,7 @@ RSpec.describe SessionsController, type: :controller do
     end
   end
 
+  # Issue #10 — host ends the session; students/TAs cannot.
   describe "POST #end_session" do
     it "lets the host end the session and redirects to the summary" do
       log_in(host)

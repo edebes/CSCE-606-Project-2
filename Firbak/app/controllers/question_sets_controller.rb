@@ -44,15 +44,17 @@ class QuestionSetsController < ApplicationController
       return
     end
 
+    # Active sessions stay off this page; only ended runs count toward the trend.
     @history = QuestionSet.where(owner: current_user).order(:title).map do |question_set|
       past_sessions = question_set.sessions.where(status: "ended").order(:updated_at, :id).to_a
       accuracies = past_sessions.map(&:summary_accuracy_percentage).compact
 
       {
         question_set: question_set,
-        past_sessions: past_sessions.reverse,
+        past_sessions: past_sessions.reverse, # newest first in the table
         first_accuracy: accuracies.first,
         latest_accuracy: accuracies.last,
+        # Nil when a set has fewer than two answered runs — no trend to show yet.
         accuracy_change: accuracies.size >= 2 ? accuracies.last - accuracies.first : nil
       }
     end
@@ -77,6 +79,8 @@ class QuestionSetsController < ApplicationController
     redirect_to question_sets_path, notice: "Question set deleted"
   end
 
+  # #26: Start session on a set the instructor owns. Empty sets and missing
+  # course picks are blocked so students always have something to answer.
   def launch_session
     unless current_user.can_manage_sets? && @question_set.owner == current_user
       flash[:alert] = "You are not authorized to do that"

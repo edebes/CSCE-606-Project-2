@@ -17,6 +17,7 @@ class Session < ApplicationRecord
   validates :status, presence: true, inclusion: { in: STATUSES }
   validate :question_set_must_be_in_course, if: :course
 
+  # #26 / #27: instructor starts a live run of a question set with a fresh join code.
   def self.start(question_set_id:, host:, course: nil)
     create!(
       question_set_id: question_set_id,
@@ -28,6 +29,7 @@ class Session < ApplicationRecord
     )
   end
 
+  # Four-digit codes are easy to read aloud in class; retry until unused.
   def self.generate_unique_code
     loop do
       code = format("%04d", SecureRandom.random_number(10_000))
@@ -43,7 +45,8 @@ class Session < ApplicationRecord
     status == "ended"
   end
 
-  # Ends the session and stores a summary snapshot.
+  # #10 / #27: ends the session and stores a summary snapshot.
+  # After this, students can no longer submit answers (acceptance for #10).
   def end
     # Ending twice (e.g. a double click) returns the saved snapshot instead of rebuilding it.
     return session_summary if ended?
@@ -52,8 +55,8 @@ class Session < ApplicationRecord
     session_summary
   end
 
-  # Adds a user when the code matches an active session.
-  # Returns :ok, :invalid_code, or :ended.
+  # #27 / #29 / #31: adds a user when the code matches an active session.
+  # Returns :ok, :invalid_code, or :ended for the join controller to flash.
   def join(user, submitted_code)
     return :ended if ended?
     return :invalid_code if submitted_code.blank? || submitted_code.to_s != code.to_s
