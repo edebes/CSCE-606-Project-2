@@ -199,7 +199,15 @@ BDD flow: story → Cucumber feature → implementation → RSpec.
 ---
 
 ## 11. Deployment
+### From Fresh Clone:
+- Install Ruby 3.4.10, then run bundle install.
+- Run bin/rails db:prepare db:seed.
+- Run the tests: bundle exec rspec, bundle exec cucumber and bundle exec rubocop.
+- Create the Heroku app and add the Postgres add-on.
+- Add the HEROKU_API_KEY and HEROKU_APP_NAME GitHub secrets.
+- Push to main, and seed production if you want the demo accounts.
 
+### If Pushing to Source Code (or Once Above is Set Up):
 - Push/merge to `main` → `.github/workflows/deploy.yml`.
 - Splits `Firbak/` and pushes to Heroku (`HEROKU_API_KEY`, `HEROKU_APP_NAME`).
 - `Procfile` `release: bin/rails db:migrate` runs migrations before the new release takes traffic.
