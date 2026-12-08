@@ -23,13 +23,17 @@ class SessionsController < ApplicationController
     end
   end
 
+  # #29 / #31: form where students and TAs type the 4-digit join code.
   def new_join
   end
 
+  # #29: join with a valid code. #31: wrong/blank codes and ended sessions
+  # stay on this page with a clear flash so the student isn't stuck guessing.
   def join
     code = params[:session_code].to_s
     live_session = Session.find_by(code: code)
 
+    # Unknown or blank codes share one message — don't leak whether a code exists.
     if live_session.nil?
       flash.now[:alert] = "Invalid session code"
       render :new_join, status: :unprocessable_content
@@ -49,8 +53,11 @@ class SessionsController < ApplicationController
     end
   end
 
+  # #10: only the host can end an active session. Students/TAs are rejected;
+  # ending freezes participation and sends the host to the summary (#32).
   def end_session
     @session = Session.find(params[:id])
+    # Host-only: matches the acceptance rule that a student cannot end the session.
     if @session.host_id != current_user.id
       redirect_to join_session_path, alert: "You are not authorized to do that."
       return

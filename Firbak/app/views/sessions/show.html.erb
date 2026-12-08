@@ -70,6 +70,7 @@
 
         <div class="actions">
           <%= button_to "Refresh", session_path(@session), method: :get, class: "btn-secondary" %>
+          <%# #10: only the host gets End session; TAs leave without ending the room. %>
           <% if @session.host_id == current_user.id %>
             <%= button_to "End session", end_session_path(@session), method: :post, class: "btn-danger" %>
           <% else %>
@@ -85,6 +86,7 @@
         <% end %>
       <% end %>
     <% else %>
+      <%# Student view: after #10 ends the session, hide Submit so answers stop. %>
       <% if @latest_response %>
         <% if @latest_response.correct %>
           <p class="result correct">Correct! (Question <%= @latest_response.question.number %>)</p>

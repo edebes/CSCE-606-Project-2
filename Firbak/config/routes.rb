@@ -22,11 +22,13 @@ Rails.application.routes.draw do
 
   resources :questions, only: [ :edit, :update, :destroy ]
 
+  # #29 / #31: students and TAs enter a session code here.
   get  "/sessions/join", to: "sessions#new_join", as: :join_session
   post "/sessions/join", to: "sessions#join"
 
   resources :sessions, only: [ :show ] do
     member do
+      # #10: host ends the live session (POST); leave is for non-hosts.
       post :end, action: :end_session
       post :leave
       get :summary

@@ -18,6 +18,8 @@
 #   - students cannot end a session; already-ended sessions show
 #     "Session has already ended"
 
+# Used when the current user may not see the End session button (e.g. a student).
+# If the button is missing, POST directly so we still assert the authorization flash.
 When("I try to end the session {string}") do |code|
   session = Session.find_by!(code: code)
   visit session_path(session)
@@ -28,10 +30,12 @@ When("I try to end the session {string}") do |code|
   end
 end
 
+# Checks the DB status after End session (active → ended).
 Then("the session {string} should have status {string}") do |code, status|
   expect(Session.find_by!(code: code).reload.status).to eq(status)
 end
 
+# After the host ends the session, students must not see a Submit control (#10).
 Then("I should not be able to submit an answer") do
   expect(page).to have_no_button("Submit")
 end
