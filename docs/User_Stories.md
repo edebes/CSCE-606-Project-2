@@ -14,13 +14,14 @@ As a student, so that I can participate and receive feedback, I want to be able 
 - *(Sprint: 2, Points: 2, Issue: #29, Acceptance: join_session.feature)*
 
 As a TA, so that I can help provide live-feedback, I want to be able to join an in-class session as a TA role.
-- *(Sprint: 3, Points: 2, Issue: #30, Acceptance: ta_view.session and join_session.feature)*
+- *(Sprint: 3, Points: 2, Issue: #30, Acceptance: ta_view.feature and join_session.feature)*
 
 As a student, so that I am able to join the right session, I want to see a clear error when I join the incorrect session.
 - *(Sprint: 2, Points: 2, Issue: #31, Acceptance: join_session.feature)*
 
 As an instructor, so that I can see where the class struggled to understand, I want to view the summary of answers and common mistakes when I end a session.
 - *(Sprint: 2, Points: 4, Issue: #32, Acceptance: session_summary.feature and end_session.feature)*
+
 As a student, so that I can correct my mistakes in the same session, I want to resubmit my answer after receiving feedback on a wrong one. 
 - *(Sprint: 3, Points: 2, Issue: #33, Acceptance: student_resubmission.feature)*
 
