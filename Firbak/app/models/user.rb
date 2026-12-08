@@ -3,11 +3,14 @@ class User < ActiveRecord::Base
   # when password_digest is present.
   has_secure_password validations: false
 
+  # Account-wide role. Per-course roles (instructor/ta/student) live in CourseMembership.
   ROLES = %w[instructor ta student].freeze
 
+  # #67: deleting a user also removes the sessions, question sets and answers that point to them.
   has_many :sessions, foreign_key: "host_id", dependent: :destroy
   has_many :question_sets, foreign_key: "owner_id", dependent: :destroy
   has_many :responses, dependent: :destroy
+  # Sessions this user joined as a participant (session_participants join table).
   has_and_belongs_to_many :joined_sessions,
                           class_name: "Session",
                           join_table: "session_participants",
@@ -27,7 +30,7 @@ class User < ActiveRecord::Base
                     format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :role, presence: true, inclusion: { in: ROLES }
 
-  # #62 additional rules when ppl signup through the form
+  # #62: extra rules when someone signs up through the form
   # (save with `context: :registration`). Accounts made in seeds and tests skip these.
 
   validates :password, presence: true, length: { minimum: 8 }, confirmation: true, on: :registration

@@ -55,10 +55,12 @@ class SessionsController < ApplicationController
       return
     end
 
+    # Pressing End again (or going back) just shows the summary that was already saved.
     if @session.ended?
       redirect_to summary_session_path(@session), notice: "Session has already ended"
       return
     end
+    # #32: ending saves the summary snapshot, then the host goes straight to it.
     @session.end
     redirect_to summary_session_path(@session), notice: "Session ended"
   end
@@ -66,6 +68,7 @@ class SessionsController < ApplicationController
   # #32: GET /sessions/:id/summary - host only, once the session has ended
   def summary
     @session = Session.find(params[:id])
+    # Only the host sees the class summary; students go back to their session page.
     if @session.host_id != current_user.id
       fallback = @session.participants.include?(current_user) ? session_path(@session) : join_session_path
       redirect_to fallback, alert: "You are not authorized to do that."

@@ -3,6 +3,7 @@ class Response < ApplicationRecord
     belongs_to :user
     belongs_to :question
     belongs_to :choice
+    # Copy whether the answer was right from the chosen choice, so summaries don't need to look it up again.
     before_validation { self.correct = choice&.correct if correct.nil? }
 
 
