@@ -203,9 +203,13 @@ BDD flow: story → Cucumber feature → implementation → RSpec.
 - Install Ruby 3.4.10, then run bundle install.
 - Run bin/rails db:prepare db:seed.
 - Run the tests: bundle exec rspec, bundle exec cucumber and bundle exec rubocop.
-- Create the Heroku app and add the Postgres add-on.
-- Add the HEROKU_API_KEY and HEROKU_APP_NAME GitHub secrets.
-- Push to main, and seed production if you want the demo accounts.
+- run these lines in the root directory:
+    - `heroku create firbak-csce606`
+    - `heroku addons:create heroku-postgresql:essential-0 -a firbak-csce606`
+    - `heroku config:set SECRET_KEY_BASE=$(cd Firbak && bin/rails secret) -a firbak-csce606`
+- Add the HEROKU_API_KEY (from `heroku authorizations:create`, explained more in deploy.yml) and HEROKU_APP_NAME (firbak-csce606) GitHub secrets.
+- Push to main, and seed production if you want the demo accounts using this line:
+    - `heroku run bin/rails db:seed -a firbak-csce606`
 
 ### If Pushing to Source Code (or Once Above is Set Up):
 - Push/merge to `main` → `.github/workflows/deploy.yml`.
