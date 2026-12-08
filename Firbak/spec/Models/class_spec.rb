@@ -1,6 +1,6 @@
 require "rails_helper"
 
-# Spec for Course
+# Issue #22 - Course model: join codes, memberships and roles
 
 RSpec.describe Course, type: :model do
   let(:course)     { Course.create!(name: "CSCE 606", owner: instructor) }

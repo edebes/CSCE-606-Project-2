@@ -45,6 +45,7 @@ class Session < ApplicationRecord
 
   # Ends the session and stores a summary snapshot.
   def end
+    # Ending twice (e.g. a double click) returns the saved snapshot instead of rebuilding it.
     return session_summary if ended?
 
     update!(status: "ended", summary: build_summary)
@@ -177,9 +178,11 @@ class Session < ApplicationRecord
       }
     end
 
+    # Most missed first; ties keep question order. Questions nobody answered are left out.
     most_missed = questions.select { |question| question["answered"].positive? }
                            .sort_by { |question| [ -question["missed"], question["number"].to_i ] }
 
+    # Saved in sessions.summary (JSON) and read by the summary and history pages.
     {
       "answered" => first_attempts.size,
       "participant_count" => student_participants.count,
